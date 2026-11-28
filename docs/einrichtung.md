@@ -133,6 +133,37 @@ So wird gearbeitet:
 - **Erledigt, aber ohne Zeit:** Über der Wochenliste stehen Aufgaben, die diese Woche erledigt wurden, aber keine Zeit haben. Ein Klick übernimmt sie in die Eingabezeile.
 - **Meine:** Ist in der Zeiterfassung dein Name eingetragen, zeigt der Schalter „Meine“ nur Aufgaben, die dir oder niemandem zugewiesen sind.
 
+## Schritt 11a (neu in 4.0): Notizen, Einträge und Bauzeitenplan
+Ein Eintrag in der Tabelle **Aufgaben** ist jetzt mehr als eine Aufgabe. Er beginnt als Notiz und bekommt bei Bedarf Eigenschaften dazu:
+- **Notiz:** jeder Eintrag (Titel und Text).
+- **Aufgabe:** sobald ein **Status** gesetzt ist. Nur diese Einträge stehen unter „Aufgaben“.
+- **Bauzeitenplan:** sobald ein **Beginn** gesetzt ist. **Ende** leer = Meilenstein.
+- **Zeit:** Zeiteinträge bleiben eigene Zeilen und zeigen über **Zeiteintraege.Aufgabe** auf den Eintrag.
+
+Einrichten: Notizen, Aufgaben oder Bauzeitenplan öffnen → Banner **Jetzt einrichten**. Das Widget legt in **Aufgaben** fünf Spalten an: Beginn, Ende, Gruppe, Folgt_auf, Fortschritt. Bestehende Aufgaben und Zeiten bleiben unverändert.
+
+- **Notizen** (Dokument-Symbol): alle Einträge eines Projekts, nach Heute, Diese Woche, Früher. Abzeichen zeigen, was ein Eintrag schon ist. Rechts unter **Daraus machen**: Aufgabe, Timer starten (oder Zeit nachtragen), Im Bauzeitenplan.
+- **Eintrag rechts:** Jeder Abschnitt (Aufgabe, Bauzeitenplan) hat **entfernen**. Dann verschwindet nur diese Eigenschaft, der Eintrag bleibt.
+- **Bauzeitenplan** (Balken-Symbol): Woche, Monat, Quartal. Balken ziehen verschiebt, Ränder ziehen ändert die Dauer (mit Maus). **Folgt auf** verknüpft Vorgänger. Nachfolger rücken automatisch nach hinten, wenn ein Vorgänger länger dauert. Schalter **Fällige Aufgaben** zeigt Aufgaben ohne Zeitraum als kurze Balken. Farben kommen vom Gewerk (ab 4.2), sonst vom LV.
+- **Zeiterfassung:** Im Feld „Was wurde gemacht?“ werden alle Einträge vorgeschlagen. Aus einer neuen Beschreibung wird mit „+ Neuer Eintrag“ direkt eine Notiz.
+
+## Schritt 11b (neu in 4.2): Navigation nach Themen und Gewerke-Liste
+**Navigation:** Die Leiste links hat nur noch drei Themen: **Projekte**, **Büro** (Notizen, Aufgaben, Zeiterfassung) und **Dokumente** (LV, Bauzeitenplan). Die Ansichten eines Themas stehen oben als Reiter. Im LV kommen rechts daneben Liste, Mengen, Texte, Dokument und Drucken. Jedes Thema merkt sich den zuletzt offenen Reiter. Auf Handy und Tablet zeigt das Menü oben dieselben Themen, darunter die Reiter.
+
+**Gewerke:** Eine Liste für LV und Bauzeitenplan, damit ein Gewerk überall gleich heißt und gleich aussieht.
+- Einrichten: **Einstellungen → Gewerke bearbeiten … → Jetzt einrichten**. Das Widget legt die Tabelle **Gewerke** mit einer Startliste an (19 Gewerke mit Farbe, Kostengruppe DIN 276 und VOB/C), stellt **Leistungsverzeichnisse.Gewerk** auf eine Referenz um und legt **Aufgaben.Gewerk** an. Bisherige Gewerke der LVs bleiben erhalten; Namen, die nicht in der Startliste stehen, kommen dazu. Vorher am besten eine Sicherung anlegen.
+- Erweitern: in **Gewerke bearbeiten …** mit **+ Gewerk**, oder direkt in jeder Gewerk-Auswahl (LV-Angaben, neues LV, Balken im Bauzeitenplan) über **+ Neues Gewerk …**.
+- Umbenennen wirkt überall. Ein benutztes Gewerk lässt sich nicht löschen, nur **ausblenden** (erscheint dann nicht mehr in den Auswahllisten).
+- Die **Farbe** gilt für die Balken im Bauzeitenplan: zuerst das Gewerk des Balkens, sonst das Gewerk des verknüpften LV.
+
+## Neu in 4.3: Aktuelles Projekt, rechte Spalte, Meilensteine
+Keine Änderung an den Tabellen nötig.
+- **Aktuelles Projekt oben rechts:** Eine Auswahl in der Reiterzeile gilt für Büro und Dokumente (Notizen, Aufgaben, Zeiterfassung, LV, Mengen, Bauzeitenplan). Im Büro gibt es zusätzlich **Alle Projekte**. Dokumente arbeiten immer in einem Projekt; bei „Alle Projekte“ nehmen sie das zuletzt gewählte. Ein Klick auf ein Projekt in der Projektübersicht setzt es ebenfalls. Die Auswahl bleibt nach dem Neuladen erhalten. Auf Handy und Tablet sitzt sie vorne in der zweiten Menüzeile. In der Zeiterfassung zeigt die Wochenliste weiter alle Buchungen, neue Buchungen starten im aktuellen Projekt.
+- **Rechte Spalte:** Das Detail von Notizen, Aufgaben und Bauzeitenplan ist so breit wie der Inspector in Projekten und LV und reicht bis ganz oben.
+- **Projektübersicht:** ohne Kennzahl-Kacheln, Statusfilter in der Kopfzeile wie bei den anderen Ansichten.
+- **Ausgewählte Zeile:** Akzentstrich links und feiner Rahmen statt Flächenfarbe.
+- **Bauzeitenplan:** Knopf **◆ Meilenstein** neben **+ Balken**. Rechts unter **Art** lässt sich ein Eintrag zwischen Balken und Meilenstein umschalten. Neben **Vorgänger** gibt es jetzt **Nachfolger** mit „+ Nachfolger …“; ein neuer Nachfolger rückt bei Bedarf hinter den Eintrag.
+
 ## Schritt 12: Kurz prüfen
 - In **Rohdaten → Positionen** sollte die Spalte **Titel** den Titelnamen zeigen und keine Zahl.
   Falls doch eine Zahl erscheint: Spalte anklicken → rechts **Spalte anzeigen** → *Titelbezeichnung* wählen.
@@ -163,7 +194,7 @@ Wer die Tabellen von Hand anlegen will, muss die Spalten-IDs **genau so** schrei
 | LV_Nummer | Text |
 | LV_Bezeichnung | Text |
 | Projekt | Referenz → Projekte (anzeigen: Projektname) |
-| Gewerk | Auswahl |
+| Gewerk | Auswahl; ab 4.2 nach „Gewerke einrichten“: Referenz → Gewerke (Spalte anzeigen: Name) |
 | Bearbeitungsstand | Auswahl: Entwurf, Prüfung, Ausschreibung, Beauftragt |
 | Ausgabe_Datum | Datum |
 | Abgabedatum | Datum |
@@ -261,6 +292,24 @@ Wer die Tabellen von Hand anlegen will, muss die Spalten-IDs **genau so** schrei
 | Wiederholung | Auswahl: täglich, wöchentlich, monatlich |
 | Erledigt_am | Datum |
 | Erstellt | Datum |
+| Beginn | Datum (ab 4.0, leer = nicht im Bauzeitenplan) |
+| Ende | Datum (ab 4.0, leer = Meilenstein) |
+| Gruppe | Text (ab 4.0, z. B. Planung, Ausführung) |
+| Folgt_auf | Referenzliste → Aufgaben (ab 4.0, Spalte anzeigen: Titel) |
+| Fortschritt | Numerisch (ab 4.0, 0–100 %) |
+| Gewerk | Referenz → Gewerke (ab 4.2, Spalte anzeigen: Name) |
+
+Status leer = keine Aufgabe (Notiz oder nur Plan).
+
+### Gewerke (ab 4.2)
+| Spalte | Typ |
+|---|---|
+| Nr | Text (Sortierung, z. B. 03) |
+| Name | Text |
+| Farbe | Text (z. B. #2f6fd0) |
+| KG_DIN276 | Text |
+| VOB_C | Text |
+| Ausgeblendet | Umschalter (nicht mehr in Auswahllisten) |
 
 ## Anhang B: Wenn etwas nicht klappt
 | Problem | Lösung |
