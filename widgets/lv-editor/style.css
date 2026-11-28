@@ -34,7 +34,7 @@ button:disabled { opacity: .35; cursor: default; }
 .spacer { flex: 1; }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
-.app { display: grid; grid-template-columns: 56px minmax(0, 1fr) 340px; height: 100vh; }
+.app { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr) 340px; height: 100vh; }
 
 /* ---------- Icon-Leiste ---------- */
 .rail {
@@ -157,7 +157,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 
 /* Positionszeile */
 .row {
-  display: grid; grid-template-columns: 10px 86px minmax(0, 1fr) 88px 44px 84px 92px 74px; gap: 10px;
+  display: grid; grid-template-columns: 36px 86px minmax(0, 1fr) 88px 44px 84px 92px 74px; gap: 10px;
   align-items: center; padding: 9px 8px 9px 12px; margin: 0 0 4px; border-radius: 9px;
   background: var(--surface); border: 1px solid transparent; cursor: pointer; width: 100%; text-align: left;
 }
@@ -401,8 +401,8 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1200px) {
-  .app { grid-template-columns: 56px minmax(0, 1fr) 300px; }
-  .row { grid-template-columns: 10px 80px minmax(0,1fr) 70px 40px 76px 84px; }
+  .app { grid-template-columns: var(--rail) minmax(0, 1fr) 300px; }
+  .row { grid-template-columns: 36px 80px minmax(0,1fr) 70px 40px 76px 84px; }
   .row .mv { display: none; }
   .row .kt small { display: none; }
   .g .share { display: none; }
@@ -503,6 +503,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 }
 
 /* ---------- Großbild (v2.9.2): Seitenleiste wächst mit ---------- */
-@media (min-width: 1600px) { .app { grid-template-columns: 56px minmax(0, 1fr) 460px; } }
-@media (min-width: 1920px) { .app { grid-template-columns: 56px minmax(0, 1fr) 520px; } }
-@media (min-width: 2200px) { .app { grid-template-columns: 56px minmax(0, 1fr) 600px; } }
+@media (min-width: 1600px) { .app { grid-template-columns: var(--rail) minmax(0, 1fr) 460px; } }
+@media (min-width: 1920px) { .app { grid-template-columns: var(--rail) minmax(0, 1fr) 520px; } }
+@media (min-width: 2200px) { .app { grid-template-columns: var(--rail) minmax(0, 1fr) 600px; } }

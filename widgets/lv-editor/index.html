@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LV-Editor</title>
-  <link rel="stylesheet" href="style.css?v=4.2">
-  <link rel="stylesheet" href="zeit.css?v=4.2">
-  <link rel="stylesheet" href="mengen.css?v=4.2">
-  <link rel="stylesheet" href="aufgaben.css?v=4.2">
-  <link rel="stylesheet" href="eintraege.css?v=4.2">
-  <link rel="stylesheet" href="linien.css?v=4.2">
-  <link rel="stylesheet" href="nav.css?v=4.2">
-  <link rel="stylesheet" href="gewerke.css?v=4.2">
-  <link rel="stylesheet" href="mobil.css?v=4.2">
+  <link rel="stylesheet" href="style.css?v=4.3">
+  <link rel="stylesheet" href="zeit.css?v=4.3">
+  <link rel="stylesheet" href="mengen.css?v=4.3">
+  <link rel="stylesheet" href="aufgaben.css?v=4.3">
+  <link rel="stylesheet" href="eintraege.css?v=4.3">
+  <link rel="stylesheet" href="linien.css?v=4.3">
+  <link rel="stylesheet" href="nav.css?v=4.3">
+  <link rel="stylesheet" href="gewerke.css?v=4.3">
+  <link rel="stylesheet" href="mobil.css?v=4.3">
   <!-- Grist Plugin-API. Bei self-hosted Grist alternativ: https://<dein-grist>/grist-plugin-api.js -->
   <script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
   <script>
@@ -81,6 +81,10 @@
         <button type="button" data-view="document">Dokument</button>
         <button type="button" id="gtPrint">Drucken <span class="caret">▾</span></button>
       </div>
+      <label class="gt-proj" id="gpWrap" title="Aktuelles Projekt – gilt für Büro und Dokumente">
+        <svg viewBox="0 0 20 20"><path d="M3 6.5h5l1.5 2H17v7.5H3z"/></svg>
+        <select id="gpSel"></select>
+      </label>
     </nav>
     <header class="bar">
       <h1 class="ph">Leistungsverzeichnisse</h1>
@@ -112,7 +116,8 @@
 
     <div class="projects" id="projectsView" hidden>
       <header class="bar">
-        <h1 class="ph">Projekte</h1><span class="muted" id="projCount"></span>
+        <h1 class="ph">Projekte</h1>
+        <div class="seg ag-seg pfilter" id="projFilter"></div>
         <span class="spacer"></span>
         <label class="cmd pcmd">
           <svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg>
@@ -121,8 +126,6 @@
         <button type="button" class="btn btn-primary" id="projNew">+ Projekt</button>
       </header>
       <div class="pscroll">
-        <div class="kpis" id="projKpis"></div>
-        <div class="seg pfilter" id="projFilter"></div>
         <div id="projList"></div>
       </div>
     </div>
@@ -183,7 +186,6 @@
       </div>
       <div class="ag-body" id="agMain">
         <div class="ag-scroll" id="agBody"></div>
-        <aside class="ag-detail" id="agDetail" hidden></aside>
       </div>
     </div>
 
@@ -214,7 +216,8 @@
         <span class="spacer"></span>
         <label class="pl-duesw" title="Aufgaben mit Fälligkeit, aber ohne Zeitraum, als kurze Balken zeigen"><input type="checkbox" id="plDue"> Fällige Aufgaben</label>
         <div class="seg ag-seg" id="plScale"><button type="button" data-pls="week">Woche</button><button type="button" data-pls="month">Monat</button><button type="button" data-pls="quarter">Quartal</button></div>
-        <button type="button" class="btn btn-ghost" id="plNew">+ Eintrag</button>
+        <button type="button" class="btn btn-ghost" id="plNewMs" title="Neuer Meilenstein (ein Tag, ohne Dauer)">◆ Meilenstein</button>
+        <button type="button" class="btn btn-ghost" id="plNew" title="Neuer Balken mit Zeitraum">+ Balken</button>
       </header>
       <div id="plBanner" class="banner" hidden>
         <div><b>Bauzeitenplan einrichten</b> <span id="plBannerText"></span></div>
@@ -280,6 +283,7 @@
   </aside>
   <!-- ===== Tageskalender rechts (Zeit / Aufgaben) ===== -->
   <aside class="dayside" id="dayside" hidden></aside>
+  <aside class="ag-detail" id="agDetail" hidden></aside>
 </div>
 <div id="globalMessage" class="toast" hidden></div>
 
@@ -458,13 +462,13 @@
   </form>
 </dialog>
 
-<script src="gewerke.js?v=4.2"></script>  <!-- vor app.js: Anzeige der Gewerke wird schon beim ersten Laden gebraucht -->
-<script src="app.js?v=4.2"></script>
-<script src="zeit.js?v=4.2"></script>
-<script src="mengen.js?v=4.2"></script>
-<script src="aufgaben.js?v=4.2"></script>
-<script src="eintraege.js?v=4.2"></script>
-<script src="nav.js?v=4.2"></script>
-<script src="mobil.js?v=4.2"></script>
+<script src="gewerke.js?v=4.3"></script>  <!-- vor app.js: Anzeige der Gewerke wird schon beim ersten Laden gebraucht -->
+<script src="app.js?v=4.3"></script>
+<script src="zeit.js?v=4.3"></script>
+<script src="mengen.js?v=4.3"></script>
+<script src="aufgaben.js?v=4.3"></script>
+<script src="eintraege.js?v=4.3"></script>
+<script src="nav.js?v=4.3"></script>
+<script src="mobil.js?v=4.3"></script>
 </body>
 </html>

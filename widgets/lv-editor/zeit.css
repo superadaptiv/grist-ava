@@ -1,7 +1,7 @@
 /* ======================================================
    ZEITERFASSUNG (zeit.js)  ·  ab Version 2.8
    ====================================================== */
-.app.wide { grid-template-columns: 56px minmax(0, 1fr); }
+.app.wide:not(.detail) { grid-template-columns: var(--rail) minmax(0, 1fr); }
 .app.wide .inspector { display: none !important; }
 @media (max-width: 900px) { .app.wide { grid-template-columns: 48px minmax(0, 1fr); } }
 

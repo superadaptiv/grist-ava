@@ -672,18 +672,6 @@ function renderProjects() {
   const all = db.projects.filter(p => p.Projektname || p.Projektnummer)
     .sort((a, b) => String(b.Projektnummer).localeCompare(String(a.Projektnummer), "de", { numeric: true }));
   const infos = all.map(projectInfo);
-  const active = infos.filter(i => !isDone(i.p));
-  const sum = (arr, f) => round2(arr.reduce((s, x) => s + f(x), 0));
-  const awarded = active.flatMap(i => i.lvs.filter(l => lvState(l) === "Beauftragt").map(l => i.nets.get(l.id)));
-  const nextSub = active.flatMap(i => i.dates.filter(d => d.k === "Submission").map(d => ({ ...d, p: i.p }))).sort((a, b) => a.d - b.d)[0];
-
-  $("projCount").textContent = `${all.length} Projekt${all.length === 1 ? "" : "e"} · ${db.lvs.length} LV${db.lvs.length === 1 ? "" : "s"}`;
-  $("projKpis").innerHTML = `
-    <div class="kpi"><small>Aktive Projekte</small><b>${active.length}</b><i>${infos.length - active.length} abgeschlossen</i></div>
-    <div class="kpi"><small>Kostenansatz netto</small><b>${fmtMoney(sum(active, i => i.net))} €</b><i>alle LVs aktiver Projekte</i></div>
-    <div class="kpi"><small>Beauftragt netto</small><b>${fmtMoney(sum(awarded, v => v))} €</b><i>${awarded.length} LV${awarded.length === 1 ? "" : "s"} beauftragt</i></div>
-    <div class="kpi"><small>Nächste Submission</small><b>${nextSub ? nextSub.d.toLocaleDateString("de-DE") : "–"}</b><i>${nextSub ? esc(`${nextSub.p.Projektnummer || ""} · LV ${lvNr(nextSub.l)} ${lvName(nextSub.l)}`) : "keine Termine eingetragen"}</i></div>`;
-
   const states = ["Alle", ...projStates()];
   const cnt = st => st === "Alle" ? infos.length : infos.filter(i => projState(i.p) === st).length;
   $("projFilter").innerHTML = states.map(st => `<button type="button" data-pfilter="${esc(st)}" class="${st === projFilter ? "on" : ""}">${esc(st)}<b>${cnt(st)}</b></button>`).join("");

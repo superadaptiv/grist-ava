@@ -570,19 +570,19 @@ function agBadges(t, { skip = [] } = {}) {
 }
 
 // ---------- Detail (rechte Spalte, gemeinsam für Notizen, Aufgaben und Bauzeitenplan) ----------
-// Die Detailspalte wird in die gerade sichtbare Ansicht gehängt.
+// Die Detailspalte ist die dritte Spalte des Rasters, gleich breit wie der Inspector.
 function agMountDetail(mainId) {
-  const d = $("agDetail"), main = $(mainId);
-  if (d && main && d.parentElement !== main) main.appendChild(d);
+  // v4.3: Das Detail ist eine eigene Spalte im Raster (wie der Inspector), wir merken uns nur die Ansicht.
+  const d = $("agDetail"); if (d) d.dataset.main = mainId;
 }
 function agHideDetail(mainId) {
   agMountDetail(mainId);
-  $("agDetail").hidden = true; $(mainId)?.classList.remove("has-detail");
+  $("agDetail").hidden = true; $(mainId)?.classList.remove("has-detail"); $("app").classList.remove("detail");
 }
 function agRenderDetail() {
-  const d = $("agDetail"), main = d.parentElement;
+  const d = $("agDetail"), main = $(d.dataset.main || "agMain");
   const t = agSel ? agTask(agSel) : null;
-  d.hidden = !t; main?.classList.toggle("has-detail", !!t);
+  d.hidden = !t; main?.classList.toggle("has-detail", !!t); $("app").classList.toggle("detail", !!t);
   if (!t) return;
   if (agIsBusy() && d.dataset.id === String(t.id) && d.contains(document.activeElement)) { agRefreshDetailTime(t); return; }
   d.dataset.id = t.id;
@@ -625,18 +625,26 @@ function agRenderDetail() {
     <div id="agdTime2"></div>`;
   if (plan) {
     const cand = agdb.tasks.filter(x => x.id !== t.id && agInPlan(x) && x.project === t.project && !t.after.includes(x.id) && !agFollows(x.id, t.id));
+    const succ = agdb.tasks.filter(x => x.after.includes(t.id));
+    const candN = agdb.tasks.filter(x => x.id !== t.id && agInPlan(x) && x.project === t.project && !x.after.includes(t.id) && !agFollows(t.id, x.id));
     const groups = [...new Set(agdb.tasks.filter(x => x.group && (!t.project || x.project === t.project)).map(x => x.group))];
+    const ms = !t.end || t.end === t.begin;
+    const chip = (p, attr, tip) => `<span class="agd-chip" data-agopen="${p.id}">${agPlanIsMs(p) ? "◆ " : ""}${esc(p.title || "Ohne Titel")}<button type="button" class="x" ${attr}="${p.id}" title="${tip}">✕</button></span>`;
+    const opts = list => list.sort((a, b) => a.begin.localeCompare(b.begin)).map(x => `<option value="${x.id}">${agPlanIsMs(x) ? "◆ " : ""}${esc(x.title || "Ohne Titel")} · ${esc(agDM(x.end || x.begin))}</option>`).join("");
     h += `
     <div class="agd-sh k-plan">${AG_ICON.plan}<b>Bauzeitenplan</b>${rm("plan")}</div>
     <div class="agd-rows">
-      <label><span>Beginn</span><input type="date" id="agdBegin" value="${esc(t.begin || "")}"></label>
-      <label><span>Ende</span><input type="date" id="agdEnd" value="${esc(t.end || "")}" title="Leer = Meilenstein"></label>
-      <label><span>Dauer</span><span class="agd-val ${t.end && t.end < t.begin ? "over" : ""}">${esc(agDurLabel(t))}</span></label>
+      <label><span>Art</span><span class="seg ag-seg agd-type"><button type="button" data-agtype="bar" class="${ms ? "" : "on"}">▬ Balken</button><button type="button" data-agtype="ms" class="${ms ? "on" : ""}">◆ Meilenstein</button></span></label>
+      <label><span>${ms ? "Datum" : "Beginn"}</span><input type="date" id="agdBegin" value="${esc(t.begin || "")}"></label>
+      ${ms ? "" : `<label><span>Ende</span><input type="date" id="agdEnd" value="${esc(t.end || "")}"></label>
+      <label><span>Dauer</span><span class="agd-val ${t.end && t.end < t.begin ? "over" : ""}">${esc(agDurLabel(t))}</span></label>`}
       <label><span>Gruppe</span><input id="agdGroup" list="agdGroups" value="${esc(t.group)}" placeholder="z. B. Planung, Ausführung"><datalist id="agdGroups">${groups.map(g => `<option value="${esc(g)}">`).join("")}</datalist></label>
       ${agCols.has("Gewerk") ? `<label><span>Gewerk</span><select id="agdGewerk">${gwOptions(t.gewerk)}</select></label>` : ""}
-      <div class="agd-lab"><span>Folgt auf</span><span class="agd-after">${t.after.map(id => agTask(id)).filter(Boolean).map(p => `<span class="agd-chip" data-agopen="${p.id}">${esc(p.title || "Ohne Titel")}<button type="button" class="x" data-agunafter="${p.id}" title="Verknüpfung lösen">✕</button></span>`).join("")}
-        ${cand.length ? `<select id="agdAfter"><option value="">+ Vorgänger …</option>${cand.sort((a, b) => a.begin.localeCompare(b.begin)).map(x => `<option value="${x.id}">${esc(x.title || "Ohne Titel")} · ${esc(agDM(x.end || x.begin))}</option>`).join("")}</select>` : (t.after.length ? "" : `<span class="muted">–</span>`)}</span></div>
-      <label><span>Fortschritt</span><span class="agd-two agd-prog"><input type="range" id="agdProgress" min="0" max="100" step="10" value="${t.progress}"><output id="agdProgOut">${t.progress} %</output></span></label>
+      <div class="agd-lab"><span>Vorgänger</span><span class="agd-after">${t.after.map(id => agTask(id)).filter(Boolean).map(p => chip(p, "data-agunafter", "Verknüpfung lösen")).join("")}
+        ${cand.length ? `<select id="agdAfter"><option value="">+ Vorgänger …</option>${opts(cand)}</select>` : (t.after.length ? "" : `<span class="muted">–</span>`)}</span></div>
+      <div class="agd-lab"><span>Nachfolger</span><span class="agd-after">${succ.map(p => chip(p, "data-agunsucc", "Verknüpfung lösen")).join("")}
+        ${candN.length ? `<select id="agdSucc"><option value="">+ Nachfolger …</option>${opts(candN)}</select>` : (succ.length ? "" : `<span class="muted">–</span>`)}</span></div>
+      ${ms ? "" : `<label><span>Fortschritt</span><span class="agd-two agd-prog"><input type="range" id="agdProgress" min="0" max="100" step="10" value="${t.progress}"><output id="agdProgOut">${t.progress} %</output></span></label>`}
     </div>`;
   }
   h += `
@@ -653,6 +661,7 @@ function agRenderDetail() {
   if (task) agDrawSteps(t);
   agAutoGrow($("agdTitle"));
 }
+const agPlanIsMs = t => !!t.begin && (!t.end || t.end === t.begin);
 // true, wenn a (direkt oder über andere) auf b folgt – verhindert Kreise
 function agFollows(a, b, seen = new Set()) {
   const x = agTask(a); if (!x || seen.has(a)) return false; seen.add(a);
@@ -834,6 +843,15 @@ function agBind() {
     const rmv = t.closest("[data-agrm]"); if (rmv) return agRemove(id, rmv.dataset.agrm);
     const un = t.closest("[data-agunafter]");
     if (un) { const k = agTask(id); return agSavePlan({ [id]: { after: k.after.filter(x => x !== Number(un.dataset.agunafter)) } }); }
+    const us = t.closest("[data-agunsucc]");
+    if (us) { const k = agTask(Number(us.dataset.agunsucc)); return agSavePlan({ [k.id]: { after: k.after.filter(x => x !== id) } }); }
+    const ty = t.closest("[data-agtype]");
+    if (ty) {
+      const k = agTask(id); if (!k.begin) return;
+      const toMs = ty.dataset.agtype === "ms";
+      if (toMs === agPlanIsMs(k)) return;
+      return agSavePlan({ [id]: toMs ? { begin: k.begin, end: null, progress: 0 } : { begin: k.begin, end: agAddWorkdays(k.begin, 4) } }, { msg: toMs ? "Jetzt ein Meilenstein." : "Jetzt ein Balken." });
+    }
     const op = t.closest("[data-agopen]"); if (op) { agSel = Number(op.dataset.agopen); return agRefresh(); }
     const play = t.closest("[data-agplay]"); if (play) return agRunningFor(id) ? ztStopTimer() : agStartTimer(id);
     if (t.closest("#agdAddTime")) {
@@ -859,7 +877,7 @@ function agBind() {
       el.value = String(agTask(id)?.gewerk || "");
       return gwOpen({ addNew: true, onDone: gid => agUpdate(id, { gewerk: gid }) });
     }
-    if (el.id === "agdBegin" || el.id === "agdEnd" || el.id === "agdAfter") el.blur();
+    if (el.id === "agdBegin" || el.id === "agdEnd" || el.id === "agdAfter" || el.id === "agdSucc") el.blur();
     if (el.id === "agdBegin" || el.id === "agdEnd") {
       const k = agTask(id); let begin = k.begin, end = k.end;
       if (el.id === "agdBegin") {
@@ -868,6 +886,10 @@ function agBind() {
         begin = el.value; if (end) end = addDays(end, shift);       // Dauer bleibt beim Verschieben gleich
       } else end = el.value || null;
       return agSavePlan({ [id]: { begin, end } });
+    }
+    if (el.id === "agdSucc") {
+      const n = agTask(Number(el.value)); if (!n) return;
+      return agSavePlan({ [n.id]: { after: [...n.after, id], begin: n.begin, end: n.end } }, { msg: `„${n.title}“ folgt jetzt.` });
     }
     if (el.id === "agdAfter") {
       const k = agTask(id), p = agTask(Number(el.value)); if (!p) return;

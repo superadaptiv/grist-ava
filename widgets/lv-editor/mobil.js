@@ -109,6 +109,7 @@
       }
     } else if (e.target.closest(".mset")) q("#settingsButton")?.click();
   });
+  const gpEl = document.getElementById("gpWrap");
   function syncNav() {
     const v = typeof view !== "undefined" ? view : "";
     const g = navGroupOf(v), lv = LVV.includes(v), tab = navTabOf(v);
@@ -123,7 +124,14 @@
     ms.querySelectorAll("[data-mnav-tab]").forEach(b => b.classList.toggle("on", b.dataset.mnavTab === tab));
     ms.querySelectorAll("[data-mnav-sub]").forEach(b => b.classList.toggle("on", b.dataset.mnavSub === v));
     ms.hidden = !tabs.length;
+    // v4.3: globale Projektauswahl – Desktop in der Reiterzeile, Tablet/Handy vorne in der zweiten Zeile
+    const gp = gpEl;
+    if (gp) {
+      if (window.matchMedia("(max-width: 1100px)").matches) { if (ms.firstChild !== gp) ms.prepend(gp); }
+      else if (gp.parentElement !== document.getElementById("gtabs")) document.getElementById("gtabs")?.appendChild(gp);
+    }
   }
+  window.addEventListener("resize", () => syncNav());
   window.mnavSync = syncNav;
 
   // ---------- Ansicht wechseln schließt Vollbild-Blätter ----------

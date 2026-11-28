@@ -8,7 +8,7 @@
 .ag-bar .sel-pr:hover, .ag-bar .sel-pr:focus { background: var(--hover); outline: none; color: var(--ink); }
 .ag-seg button { padding: 5px 12px; font-size: 12px; flex: none; }
 .ag-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
-.ag-body.has-detail { grid-template-columns: minmax(0, 1fr) 380px; }
+.ag-body.has-detail { grid-template-columns: minmax(0, 1fr); }
 .ag-scroll { overflow: auto; padding: 22px 26px 60px; min-height: 0; }
 .ag-wrap { max-width: 880px; margin: 0 auto; }
 

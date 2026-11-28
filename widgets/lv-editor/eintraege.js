@@ -235,7 +235,7 @@ function plRender() {
   const nameW = plNameW();
   const sx = body.scrollLeft, sy = body.scrollTop;
   if (!rows.length) {
-    body.innerHTML = `<div class="zt-empty pl-empty">Noch nichts im Bauzeitenplan${plProject ? " für dieses Projekt" : ""}.<br>Oben „+ Eintrag“ wählen, oder bei einer Notiz oder Aufgabe rechts „Im Bauzeitenplan“.</div>`;
+    body.innerHTML = `<div class="zt-empty pl-empty">Noch nichts im Bauzeitenplan${plProject ? " für dieses Projekt" : ""}.<br>Oben „+ Balken“ oder „◆ Meilenstein“ wählen, oder bei einer Notiz oder Aufgabe rechts „Im Bauzeitenplan“.</div>`;
     return;
   }
   const px = PL_SCALE[plScale].px;
@@ -305,13 +305,14 @@ function plRender() {
 }
 
 // Neuer Eintrag direkt im Plan
-async function plNew() {
+async function plNew(kind) {
+  const ms = kind === "ms";
   if (!agPlanOn()) return toast("Bitte zuerst die neuen Spalten mit „Jetzt einrichten“ anlegen.");
   const pid = Number(plProject) || null;
   const begin = agNextWorkday(todayKey());
   const last = agdb.tasks.filter(x => x.group && (!pid || x.project === pid)).sort((a, b) => b.id - a.id)[0];
-  const t = { title: "Neuer Eintrag", project: pid, lv: null, status: "", due: null, time: "", high: false, person: ztPerson(), lp: null, tag: null,
-    est: 0, steps: [], note: "", repeat: "", doneAt: null, created: todayKey(), begin, end: agAddWorkdays(begin, 4), group: last?.group || "", after: [], progress: 0 };
+  const t = { title: ms ? "Neuer Meilenstein" : "Neuer Eintrag", project: pid, lv: null, status: "", due: null, time: "", high: false, person: ztPerson(), lp: null, tag: null,
+    est: 0, steps: [], note: "", repeat: "", doneAt: null, created: todayKey(), begin, end: ms ? null : agAddWorkdays(begin, 4), group: last?.group || "", after: [], progress: 0 };
   const res = await apply([["AddRecord", AG.tasks, null, agFields(t)]], { refresh: false });
   await agFetch();
   agSel = newRowId(res) || agSel;
@@ -373,7 +374,8 @@ function plBind() {
   $("plProject").addEventListener("change", e => { plProject = e.target.value; localStorage.setItem("lv-pl-project", plProject); plRender(); });
   $("plScale").addEventListener("click", e => { const b = e.target.closest("[data-pls]"); if (!b) return; plScale = b.dataset.pls; localStorage.setItem("lv-pl-scale", plScale); plRender(); });
   $("plDue").addEventListener("change", e => { plDue = e.target.checked; localStorage.setItem("lv-pl-due", plDue ? "1" : ""); plRender(); });
-  $("plNew").addEventListener("click", plNew);
+  $("plNew").addEventListener("click", () => plNew("bar"));
+  $("plNewMs")?.addEventListener("click", () => plNew("ms"));
   const body = $("plBody");
   body.addEventListener("pointerdown", plPointerDown);
   body.addEventListener("click", e => {

@@ -25,7 +25,7 @@
   width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: #fff;
   display: grid; place-items: center; font: 700 13px/1 var(--font); letter-spacing: .02em;
 }
-.rail .ri { position: relative; width: 56px; height: 52px; border-radius: 0; background: transparent; }
+.rail .ri { position: relative; width: var(--rail); height: 52px; border-radius: 0; background: transparent; }
 .rail .ri svg { position: relative; z-index: 1; }
 .rail .ri:hover, .rail .ri.on { background: transparent; }
 .rail .ri:hover::before, .rail .ri.on::before {
@@ -59,7 +59,7 @@ input[type=text], input[type=search], select, textarea { border-radius: 3px; }
 .g.lvl-3 { padding: 10px 20px 6px 56px; border-bottom: 1px solid var(--line); }
 .g .share i { background: var(--accent); }
 .row {
-  gap: 0; padding: 0 0 0 12px; margin: 0; border: 0; border-bottom: 1px solid var(--line);
+  gap: 0; padding: 0; margin: 0; border: 0; border-bottom: 1px solid var(--line);
   border-radius: 0; background: var(--surface);
 }
 .row > *:not(.adot) { align-self: stretch; padding: 9px 10px; border-left: 1px solid var(--line); line-height: 20px; }
@@ -195,7 +195,7 @@ body.ag-dragging, body.ag-dragging * { cursor: grabbing !important; user-select:
 .dayside[hidden] { display: none; }
 .dayside .zt-dayp { position: static; flex: 1; height: auto; min-height: 0; border: 0; }
 @media (max-width: 1100px) {
-  .app.dayview { grid-template-columns: 56px minmax(0, 1fr); }
+  .app.dayview { grid-template-columns: var(--rail) minmax(0, 1fr); }
   .dayside { display: none !important; }
 }
 @media (max-width: 900px) { .app.dayview { grid-template-columns: 48px minmax(0, 1fr); } }
