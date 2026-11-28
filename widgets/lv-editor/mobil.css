@@ -4,45 +4,62 @@
    Wird als letztes Stylesheet geladen. Dazu gehört mobil.js.
    ====================================================== */
 .m-back, .m-sum { display: none !important; }
+.mnav { display: none; }
+
+/* ======================================================
+   Menü oben statt Icon-Leiste: Handy und Tablet bis 1100 px (ab v3.7)
+   ====================================================== */
+@media (max-width: 1100px) {
+  .app .rail { position: fixed; left: 0; top: 0; width: 0; height: 0; padding: 0; border: 0; overflow: visible; z-index: 60; }
+  .app .rail > :not(.menu-wrap), .app .rail .menu-wrap > .ri { display: none !important; }
+  .app .rail .menu-wrap { width: 0; }
+  .app .rail .menu { position: fixed; left: 8px; right: auto; width: min(300px, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto; }
+  .app, .app.wide, .app.dayview { grid-template-columns: minmax(0, 1fr); }
+  .app .mid { grid-column: 1; }
+  .mnav { display: flex; align-items: stretch; flex: none; background: var(--surface); border-bottom: 1px solid var(--line-2); }
+  .mnav button { border: 0; background: none; font: 500 13px var(--font); color: var(--muted); cursor: pointer; }
+  .mnav .mt { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .mnav .mt button, .mnav .mset { display: flex; align-items: center; justify-content: center; gap: 7px; height: 48px; padding: 0 14px; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .mnav .mt button.on { color: var(--accent); border-bottom-color: var(--accent); }
+  .mnav .mt button:hover, .mnav .mset:hover { color: var(--ink); }
+  .mnav svg { width: 18px; height: 18px; flex: none; }
+  .mnav .ms { display: flex; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; padding: 0 12px; overflow-x: auto; scrollbar-width: none; border-left: 1px solid var(--line); }
+  .mnav .ms[hidden] { display: none; }
+  .mnav .ms button { flex: none; height: 32px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface); color: var(--ink); }
+  .mnav .ms button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .mnav .mset { margin-left: auto; padding: 0 14px; }
+}
+@media (max-width: 1100px) {
+  .app .mid > .bar > .ph, .app .mid > .bar .status { display: none; }
+}
+@media (min-width: 641px) and (max-width: 1100px) {
+  .mnav { flex-wrap: wrap; }
+  .mnav .mt button { padding: 0 11px; }
+  .app .ag-bar { flex-wrap: wrap; height: auto; row-gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+  .mnav .mt { flex: 1 1 auto; }
+  .mnav .ms { order: 3; flex: 1 1 100%; padding: 8px 12px; border-left: 0; border-top: 1px solid var(--line); background: var(--hover); }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .app:not(.wide):not(.dayview) { grid-template-columns: minmax(0, 1fr) 300px; }
+}
 
 @media (max-width: 640px) {
 
 /* ---------- Grundgerüst ---------- */
-.app { --mnav: 60px; height: 100vh; height: 100dvh; }
-.app:has(.rail:not(.lv-off)) { --mnav: 106px; }
+.app { --mnav: 0px; height: 100vh; height: 100dvh; }
 .app, .app.wide, .app.dayview, .app.ins-wide { grid-template-columns: minmax(0, 1fr) !important; }
 .app .mid { grid-column: 1; padding-bottom: var(--mnav); }
 .app .dayside { display: none !important; }
 input, select, textarea, .cmd input, .zf, .f input, .f textarea, .dialog .field input, .dialog .field select, .dialog .field textarea { font-size: 16px !important; }
 
-/* ---------- Icon-Leiste wird Leiste unten ---------- */
-.app .rail {
-  position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 45;
-  flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 0; height: auto;
-  padding: 0 0 env(safe-area-inset-bottom); overflow: visible;
-  border-right: 0; border-top: 1px solid var(--line-2); background: var(--surface);
-}
-.app .rail .logo, .app .rail .rail-sp, .app .rail .rsep, .app .rail #refreshButton { display: none; }
-.app .rail .ri {
-  flex: 1 1 20%; width: auto; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-}
-.app .rail .ri::after { content: attr(data-m); position: relative; z-index: 1; font: 500 10.5px/1 var(--font); }
-.app .rail .ri:hover::before { background: transparent; }
-.app .rail .ri.on::before { top: 19px; width: 52px; height: 28px; border-radius: 14px; background: var(--accent-soft); }
-.app .rail .ri.sub, .app .rail .menu-wrap { order: -1; flex: 1 1 20%; height: 46px; }
-.app .rail .menu-wrap { width: auto; display: flex; }
-.app .rail.lv-off .menu-wrap { display: none; }
-.app .rail .menu-wrap .ri { height: 46px; flex: 1; }
-.app .rail .ri, .app .rail .menu-wrap { min-width: 0; overflow: hidden; }
-.app .rail .ri.sub { background: var(--hover); border-bottom: 1px solid var(--line); gap: 3px; }
-.app .rail .menu-wrap .ri.sub { border-bottom: 1px solid var(--line); }
-.app .rail .ri.sub::after { font-size: 10px; }
-.app .rail .ri.sub.on::before { top: 50%; width: calc(100% - 8px); height: 34px; border-radius: 3px; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
-.app .rail .menu {
-  position: fixed; left: 8px; right: 8px; top: auto; bottom: calc(var(--mnav) + 8px);
-  min-width: 0; max-height: 65vh; overflow-y: auto; z-index: 60;
-}
-.app .rail .menu button { min-height: 44px; }
+/* ---------- Menü oben: Handy zweizeilig ---------- */
+.mnav { flex-wrap: wrap; }
+.mnav .mt { flex: 1 1 0; }
+.mnav .mt button, .mnav .mset { flex-direction: column; gap: 2px; height: 52px; font-size: 10.5px; }
+.mnav .mt button { flex: 1 1 0; padding: 0 2px; }
+.mnav .mset { width: 46px; padding: 0; }
+.mnav .ms { order: 3; flex: 1 1 100%; gap: 5px; padding: 8px 10px; background: var(--hover); border-top: 1px solid var(--line); border-left: 0; }
+.mnav .ms button { padding: 0 10px; }
 
 /* ---------- Kopfleisten ---------- */
 .app .bar { height: auto; min-height: 52px; flex-wrap: wrap; row-gap: 8px; gap: 8px; padding: 8px 12px; }
@@ -291,3 +308,8 @@ input, select, textarea, .cmd input, .zf, .f input, .f textarea, .dialog .field 
 .toast { bottom: calc(var(--mnav, 60px) + 12px); max-width: calc(100vw - 24px); }
 .zt-tagmenu, .mg-ac { max-width: calc(100vw - 16px); }
 }
+
+/* ab v4.2: Reiter des Themas und LV-Unterpunkte in der zweiten Zeile */
+.mnav .ms .msep { flex: none; width: 1px; height: 20px; background: var(--line-2); margin: 0 4px; }
+.mnav .ms button.sub { border-style: dashed; }
+.mnav .ms button.sub.on { border-style: solid; }

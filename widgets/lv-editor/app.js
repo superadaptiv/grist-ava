@@ -4,7 +4,7 @@
 // ======================================================
 "use strict";
 
-const VERSION = "4.0";
+const VERSION = "4.1";
 
 const T = {
   projects: "Projekte",
@@ -282,6 +282,7 @@ async function fetchAll() {
   if (typeof ztFetch === "function") await ztFetch(); // Zeiterfassung (zeit.js)
   if (typeof mgFetch === "function") await mgFetch(); // Mengen & Variablen (mengen.js)
   if (typeof agFetch === "function") await agFetch(); // Aufgaben (aufgaben.js)
+  if (typeof gwFetch === "function") await gwFetch(); // Gewerke (gewerke.js, ab v4.2)
 }
 
 async function loadChoices() {
@@ -1053,7 +1054,7 @@ function renderSummary() {
     ${nodeBlock}
     <div class="ins-h"><span>Leistungsverzeichnis</span></div>
     <div class="ins-title">${esc(lvNr(l))} ${esc(lvName(l))}</div>
-    <div class="muted">${esc(project()?.Projektname || "")}${l.Gewerk ? " · " + esc(l.Gewerk) : ""}</div>
+    <div class="muted">${esc(project()?.Projektname || "")}${gwName(l.Gewerk) ? " · " + esc(gwName(l.Gewerk)) : ""}</div>
     <div class="ins-actions"><button class="btn btn-ghost" data-edit-lv>LV-Angaben</button><button class="btn btn-ghost" data-open-texts="lv">Vor-/Nachtexte</button></div>
     <div class="bars">
       ${childrenOf(null).map(t => `
@@ -1550,6 +1551,8 @@ function openQuickStart(mode) {
   $("qMode").querySelector('[data-mode="lv"]').disabled = !pr;
   $("qNewProject").checked = mode === "project";
   $("qWithLv").checked = mode !== "project" || !pr;
+  gwFill($("qGewerk"), "");   // Gewerke-Liste (gewerke.js)
+  gwWatch($("qGewerk"));
   syncQuickStart();
   $("quickStartDialog").showModal();
   (mode === "lv" ? $("qLvNummer") : $("qProjektnummer")).focus();
@@ -1592,7 +1595,7 @@ async function saveQuickStart(ev) {
     }
   }
   const res2 = await apply([["AddRecord", T.lvs, null, {
-    Projekt: pid, LV_Nummer: v("qLvNummer"), LV_Bezeichnung: v("qLvName"), Gewerk: v("qGewerk"), Bearbeitungsstand: "Entwurf"
+    Projekt: pid, LV_Nummer: v("qLvNummer"), LV_Bezeichnung: v("qLvName"), Gewerk: gwValue($("qGewerk").value), Bearbeitungsstand: "Entwurf"
   }]]);
   sel.projectId = pid;
   sel.lvId = newRowId(res2);
@@ -1622,6 +1625,8 @@ function openLvDialog(focusId) {
     el.closest(".field").hidden = !exists;
     el.value = exists ? (l[f] ?? "") : "";
   }
+  gwFill($("lv_Gewerk"), l.Gewerk);   // Gewerke-Liste (gewerke.js)
+  gwWatch($("lv_Gewerk"));
   $("lvDialog").showModal();
   if (focusId) $(focusId)?.focus();
 }
@@ -1631,7 +1636,7 @@ async function saveLvDialog(ev) {
   const l = lv();
   $("lvDialog").close();
   const values = {};
-  for (const f of LV_FIELDS) if (f in l) values[f] = $("lv_" + f).value;
+  for (const f of LV_FIELDS) if (f in l) values[f] = f === "Gewerk" ? gwValue($("lv_" + f).value) : $("lv_" + f).value;
   await apply([["UpdateRecord", T.lvs, l.id, values]]);
   renderAll();
 }
@@ -1742,7 +1747,7 @@ function renderDocument() {
         <div class="doc-meta">
           <span>Projekt</span><b>${esc(pr.Projektnummer)} · ${esc(pr.Projektname)}</b>
           <span>Auftraggeber</span><b>${esc(pr.Bauherr)}</b>
-          ${l.Gewerk ? `<span>Gewerk</span><b>${esc(l.Gewerk)}</b>` : ""}
+          ${gwName(l.Gewerk) ? `<span>Gewerk</span><b>${esc(gwName(l.Gewerk))}</b>` : ""}
         </div>
       </div>
     </div>
@@ -2040,7 +2045,7 @@ function modernizePrint(html, { docTitle, pr, l, planer, stamp }) {
   <div class="m-head">
     <div class="doc-kind">${esc(docTitle)}</div>
     <h1>${esc(pr.Projektname || "")}</h1>
-    <div class="m-sub">LV ${esc(lvNr(l))} ${esc(lvName(l) || "")}${l.Gewerk ? " · " + esc(l.Gewerk) : ""}</div>
+    <div class="m-sub">LV ${esc(lvNr(l))} ${esc(lvName(l) || "")}${gwName(l.Gewerk) ? " · " + esc(gwName(l.Gewerk)) : ""}</div>
     <div class="m-meta">
       <div><span>Projekt</span>${esc(pr.Projektnummer || "–")}</div>
       <div><span>Bauherr</span>${esc(pr.Bauherr || "–")}</div>
@@ -2158,7 +2163,7 @@ function buildCostHtml() {
   <h1>${esc(pr.Projektname || "")}</h1>
   ${(() => {
     // Untertitel nur, wenn er etwas anderes sagt als die Überschrift „Kostenschätzung“
-    const sub = [lvName(l), l.Gewerk].map(x => String(x || "").trim()).filter(x => x && !/^kostensch(ä|ae)tzung$/i.test(x));
+    const sub = [lvName(l), gwName(l.Gewerk)].map(x => String(x || "").trim()).filter(x => x && !/^kostensch(ä|ae)tzung$/i.test(x));
     return sub.length ? `<div class="sub">${sub.map(esc).join(" · ")}</div>` : "";
   })()}
   <div class="meta">
@@ -2668,8 +2673,8 @@ function bindEvents() {
   });
   $("newLvButton").addEventListener("click", () => openQuickStart());
 
-  // Icon-Leiste
-  document.querySelectorAll(".rail [data-view]").forEach(b => b.addEventListener("click", async () => {
+  // Reiter oben (ab v4.2; Themen in der Leiste: nav.js)
+  document.querySelectorAll(".gtabs [data-view]").forEach(b => b.addEventListener("click", async () => {
     await flushSave();
     await flushText();
     setView(b.dataset.view);

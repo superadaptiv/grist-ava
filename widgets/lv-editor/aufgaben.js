@@ -74,7 +74,8 @@ async function agFetch() {
     steps: agSteps(r.Teilschritte), note: r.Notiz || "", repeat: AG_REPEAT.includes(r.Wiederholung) ? r.Wiederholung || "" : "",
     doneAt: secToKey(r.Erledigt_am), created: secToKey(r.Erstellt),
     begin: secToKey(r.Beginn), end: secToKey(r.Ende), group: r.Gruppe || "", after: agRefs(r.Folgt_auf),
-    progress: Math.max(0, Math.min(100, Number(r.Fortschritt) || 0))
+    progress: Math.max(0, Math.min(100, Number(r.Fortschritt) || 0)),
+    gewerk: refId(r.Gewerk)   // ab v4.2 (Ref:Gewerke, legt gewerke.js an)
   }));
 }
 
@@ -113,13 +114,13 @@ const AG_FIELD = {
   title: "Titel", project: "Projekt", lv: "LV", status: "Status", due: "Faellig", time: "Uhrzeit", high: "Prioritaet",
   person: "Person", lp: "LPH", tag: "Taetigkeit", est: "Schaetzung_h", steps: "Teilschritte", note: "Notiz",
   repeat: "Wiederholung", doneAt: "Erledigt_am", created: "Erstellt",
-  begin: "Beginn", end: "Ende", group: "Gruppe", after: "Folgt_auf", progress: "Fortschritt"
+  begin: "Beginn", end: "Ende", group: "Gruppe", after: "Folgt_auf", progress: "Fortschritt", gewerk: "Gewerk"
 };
 function agCol(k, v) {
   if (k === "due" || k === "doneAt" || k === "created" || k === "begin" || k === "end") return v ? keyToSec(v) : null;
   if (k === "after") return v && v.length ? ["L", ...v] : null;
   if (k === "progress") return v || 0;
-  if (k === "project" || k === "lv" || k === "tag") return v || 0;
+  if (k === "project" || k === "lv" || k === "tag" || k === "gewerk") return v || 0;
   if (k === "steps") return JSON.stringify(v || []);
   if (k === "lp") return v || null;
   if (k === "est") return v || null;
@@ -632,6 +633,7 @@ function agRenderDetail() {
       <label><span>Ende</span><input type="date" id="agdEnd" value="${esc(t.end || "")}" title="Leer = Meilenstein"></label>
       <label><span>Dauer</span><span class="agd-val ${t.end && t.end < t.begin ? "over" : ""}">${esc(agDurLabel(t))}</span></label>
       <label><span>Gruppe</span><input id="agdGroup" list="agdGroups" value="${esc(t.group)}" placeholder="z. B. Planung, Ausführung"><datalist id="agdGroups">${groups.map(g => `<option value="${esc(g)}">`).join("")}</datalist></label>
+      ${agCols.has("Gewerk") ? `<label><span>Gewerk</span><select id="agdGewerk">${gwOptions(t.gewerk)}</select></label>` : ""}
       <div class="agd-lab"><span>Folgt auf</span><span class="agd-after">${t.after.map(id => agTask(id)).filter(Boolean).map(p => `<span class="agd-chip" data-agopen="${p.id}">${esc(p.title || "Ohne Titel")}<button type="button" class="x" data-agunafter="${p.id}" title="Verknüpfung lösen">✕</button></span>`).join("")}
         ${cand.length ? `<select id="agdAfter"><option value="">+ Vorgänger …</option>${cand.sort((a, b) => a.begin.localeCompare(b.begin)).map(x => `<option value="${x.id}">${esc(x.title || "Ohne Titel")} · ${esc(agDM(x.end || x.begin))}</option>`).join("")}</select>` : (t.after.length ? "" : `<span class="muted">–</span>`)}</span></div>
       <label><span>Fortschritt</span><span class="agd-two agd-prog"><input type="range" id="agdProgress" min="0" max="100" step="10" value="${t.progress}"><output id="agdProgOut">${t.progress} %</output></span></label>
@@ -852,7 +854,11 @@ function agBind() {
       agdDue: ["due", v => v || null], agdTime: ["time", v => { const m = /^(\d{1,2})(?::|\.)?(\d{2})?$/.exec(v.trim()); return m ? `${m[1].padStart(2, "0")}:${m[2] || "00"}` : ""; }],
       agdPerson: ["person", v => v.trim()], agdHigh: ["high", (v, x) => x.checked], agdRepeat: ["repeat", v => v],
       agdLp: ["lp", v => Number(v) || null], agdTag: ["tag", v => Number(v) || null], agdEst: ["est", v => parseDe(v) || 0],
-      agdGroup: ["group", v => v.trim()], agdProgress: ["progress", v => Number(v) || 0] };
+      agdGroup: ["group", v => v.trim()], agdProgress: ["progress", v => Number(v) || 0], agdGewerk: ["gewerk", v => Number(v) || null] };
+    if (el.id === "agdGewerk" && el.value === "__new") {   // „+ Neues Gewerk …“
+      el.value = String(agTask(id)?.gewerk || "");
+      return gwOpen({ addNew: true, onDone: gid => agUpdate(id, { gewerk: gid }) });
+    }
     if (el.id === "agdBegin" || el.id === "agdEnd" || el.id === "agdAfter") el.blur();
     if (el.id === "agdBegin" || el.id === "agdEnd") {
       const k = agTask(id); let begin = k.begin, end = k.end;

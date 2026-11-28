@@ -1,0 +1,23 @@
+/* ======================================================
+   GEWERKE (ab v4.2) · gehört zu gewerke.js
+   ====================================================== */
+.gw-dialog { width: min(820px, 96vw); }
+.gwr { display: grid; grid-template-columns: 34px 52px minmax(0, 1.4fr) 92px minmax(0, 1fr) 34px 96px 26px; gap: 8px; align-items: center; margin-bottom: 6px; }
+.gwr.gwh { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.gwr input[type=text] { border: 1px solid var(--line-2); border-radius: 7px; padding: 6px 8px; font: inherit; outline: none; min-width: 0; }
+.gwr input[type=text]:focus { border-color: var(--ink); }
+.gwr input[type=color] { width: 34px; height: 30px; border: 1px solid var(--line-2); border-radius: 7px; padding: 2px; background: var(--surface); }
+.gwr .act { display: flex; justify-content: center; }
+.gwr .use { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gwr .x { border: 0; background: none; color: var(--muted); border-radius: 6px; height: 26px; cursor: pointer; }
+.gwr .x:hover:not([disabled]) { color: var(--danger); background: #fdf1ef; }
+.gwr .x[disabled] { opacity: .3; cursor: default; }
+#gwRows { max-height: 52vh; overflow-y: auto; padding-right: 4px; }
+.gw-setup { display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 12px 14px; margin: 6px 0 14px;
+  border: 1px solid #f3dcae; background: #fff8e8; border-radius: 8px; font-size: 13px; line-height: 1.45; }
+.gw-set { display: flex; align-items: center; gap: 12px; }
+@media (max-width: 640px) {
+  .gwr { grid-template-columns: 34px 44px minmax(0, 1fr) 26px; }
+  .gwr > :nth-child(4), .gwr > :nth-child(5), .gwr > :nth-child(6), .gwr > :nth-child(7) { display: none; }
+}
+#gwRows:focus, #gwRows:focus-visible { outline: none; }

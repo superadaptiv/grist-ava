@@ -138,6 +138,9 @@ const PL_HEAD = 52;
 const plRowH = () => window.matchMedia("(max-width: 640px)").matches ? 44 : 40;
 
 function plColor(t) {
+  // ab v4.2: Farbe des Gewerks (Balken, sonst Gewerk des verknüpften LV)
+  const gc = typeof gwColor === "function" ? (gwColor(t.gewerk) || (t.lv ? gwColor(lvById(t.lv)?.Gewerk) : "")) : "";
+  if (gc) return gc;
   if (t.lv) { const ids = [...db.lvs].sort((a, b) => a.id - b.id).map(l => l.id); return PL_COLORS[Math.max(0, ids.indexOf(t.lv)) % PL_COLORS.length]; }
   return "#1d6b73";
 }

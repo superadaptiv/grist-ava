@@ -1,6 +1,6 @@
 // ======================================================
 // Handy-Ansicht (ab v3.6) · gehört zu mobil.css
-// Beschriftet die Leiste unten, öffnet Details als Vollbild
+// Menü oben nach Themen (nav.js), öffnet Details als Vollbild
 // und ergänzt „Zurück“-Knöpfe. Am Desktop ohne Wirkung.
 // ======================================================
 (function () {
@@ -79,15 +79,66 @@
     new MutationObserver(ensure).observe(agd, { childList: true, attributes: true, attributeFilter: ["hidden"] });
   }
 
+  // ---------- Menü oben (Handy und Tablet, ab v3.7; ab v4.2 nach Themen gruppiert) ----------
+  // Obere Zeile: Themen (wie die Leiste am Desktop). Zweite Zeile: Reiter des Themas, im LV dazu Liste/Mengen/Texte/Dokument/Drucken.
+  const svgOf = sel => q(sel)?.querySelector("svg")?.outerHTML || "";
+  const nav = document.createElement("nav");
+  nav.className = "mnav";
+  const GR = typeof NAV_GROUPS !== "undefined" ? NAV_GROUPS : {};
+  const SUB = typeof NAV_LV_SUB !== "undefined" ? NAV_LV_SUB : [];
+  const LVV = typeof NAV_LV !== "undefined" ? NAV_LV : ["edit", "mengen", "texts", "document"];
+  const short = { time: "Zeit", plan: "Plan" };
+  nav.innerHTML = `<div class="mt">${Object.entries(GR).map(([g, d]) => `<button type="button" data-mnav="${g}">${svgOf(`.rail [data-group=${g}]`)}<span>${d.label}</span></button>`).join("")}</div>
+    <div class="ms" hidden></div>
+    <button type="button" class="mset" title="Einstellungen">${svgOf("#settingsButton")}<span>Mehr</span></button>`;
+  document.querySelector(".mid").prepend(nav);
+  const ms = nav.querySelector(".ms");
+  nav.addEventListener("click", e => {
+    const m = e.target.closest("[data-mnav]"), tb = e.target.closest("[data-mnav-tab]"), sb = e.target.closest("[data-mnav-sub]"), pr = e.target.closest("[data-mnav-print]");
+    if (m) navGo(m.dataset.mnav);
+    else if (tb) navOpenView(tb.dataset.mnavTab);
+    else if (sb) q(`#gtabs [data-view=${sb.dataset.mnavSub}]`)?.click();
+    else if (pr) {
+      e.stopPropagation();
+      q("#printMenuButton")?.click();
+      const menu = q("#printMenu"), r = pr.getBoundingClientRect();
+      if (menu && !menu.hidden) {
+        menu.classList.remove("fx");
+        menu.style.top = Math.round(Math.max(r.bottom, nav.getBoundingClientRect().bottom) + 4) + "px";
+        menu.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8))) + "px";
+      }
+    } else if (e.target.closest(".mset")) q("#settingsButton")?.click();
+  });
+  function syncNav() {
+    const v = typeof view !== "undefined" ? view : "";
+    const g = navGroupOf(v), lv = LVV.includes(v), tab = navTabOf(v);
+    nav.querySelectorAll("[data-mnav]").forEach(b => b.classList.toggle("on", b.dataset.mnav === g));
+    const tabs = (GR[g]?.tabs || []).filter(() => g !== "projekte");
+    const key = g + "|" + (lv ? "lv" : "");
+    if (ms.dataset.k !== key) {
+      ms.dataset.k = key;
+      ms.innerHTML = tabs.map(t => `<button type="button" data-mnav-tab="${t[0]}">${short[t[0]] || t[1]}</button>`).join("")
+        + (lv ? `<span class="msep"></span>${SUB.map(x => `<button type="button" class="sub" data-mnav-sub="${x[0]}">${x[1]}</button>`).join("")}<button type="button" class="sub" data-mnav-print>Drucken</button>` : "");
+    }
+    ms.querySelectorAll("[data-mnav-tab]").forEach(b => b.classList.toggle("on", b.dataset.mnavTab === tab));
+    ms.querySelectorAll("[data-mnav-sub]").forEach(b => b.classList.toggle("on", b.dataset.mnavSub === v));
+    ms.hidden = !tabs.length;
+  }
+  window.mnavSync = syncNav;
+
   // ---------- Ansicht wechseln schließt Vollbild-Blätter ----------
   if (typeof window.setView === "function") {
     const orig = window.setView;
     window.setView = function (v) {
       app.classList.remove("m-sheet");
       texts.classList.remove("m-ed");
-      return orig.apply(this, arguments);
+      const r = orig.apply(this, arguments);
+      syncNav();
+      return r;
     };
   }
+  syncNav();
+  setTimeout(syncNav, 0);
 
   // Kalender: auf dem Handy zum heutigen Tag scrollen
   const ztBody = document.getElementById("ztBody");
