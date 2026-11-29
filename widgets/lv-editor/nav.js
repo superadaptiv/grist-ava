@@ -10,7 +10,7 @@ const NAV_LV = ["edit", "mengen", "texts", "document"];
 const NAV_GROUPS = {
   projekte:  { label: "Projekte",  tabs: [["projects", "Projekte"]] },
   buero:     { label: "Büro",      tabs: [["notes", "Notizen"], ["tasks", "Aufgaben"], ["time", "Zeiterfassung"]] },
-  dokumente: { label: "Dokumente", tabs: [["lv", "LV"], ["plan", "Bauzeitenplan"]] }
+  dokumente: { label: "Dokumente", tabs: [["lv", "LV"], ["vergabe", "Vergabe"], ["plan", "Bauzeitenplan"]] }
 };
 const NAV_LV_SUB = [["edit", "Liste"], ["mengen", "Mengen"], ["texts", "Texte"], ["document", "Dokument"]];
 
@@ -21,7 +21,7 @@ function navGroupOf(v) {
 }
 function navLast(g) {
   const v = localStorage.getItem("lv-nav-" + g);
-  const ok = g === "dokumente" ? [...NAV_LV, "plan"] : NAV_GROUPS[g].tabs.map(t => t[0]);
+  const ok = g === "dokumente" ? [...NAV_LV, "vergabe", "plan"] : NAV_GROUPS[g].tabs.map(t => t[0]);
   return ok.includes(v) ? v : (g === "dokumente" ? "edit" : NAV_GROUPS[g].tabs[0][0]);
 }
 

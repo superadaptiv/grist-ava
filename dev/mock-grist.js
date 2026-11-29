@@ -23,7 +23,10 @@
         Angebotsfrist: "", Submission: "", Zuschlagsfrist: "", Ort_Angebotsabgabe: "Planungsbüro Muster\nBeispielweg 2\n50667 Köln" },
       { id: 2, LV_Nummer: "01", LV_Bezeichnung: "Rohbauarbeiten", Projekt: 2, Gewerk: "Rohbau", Bearbeitungsstand: "", Vorbemerkung: "" },
       { id: 3, LV_Nummer: "03", LV_Bezeichnung: "Zimmererarbeiten", Projekt: 1, Gewerk: "Zimmerer", Bearbeitungsstand: "Ausschreibung", Vorbemerkung: "",
-        Submission: new Date(Date.now() + 9 * 864e5).toLocaleDateString("de-DE") + ", 10:00 Uhr", Zuschlagsfrist: new Date(Date.now() + 40 * 864e5).toLocaleDateString("de-DE") }
+        Submission: new Date(Date.now() + 9 * 864e5).toLocaleDateString("de-DE") + ", 10:00 Uhr", Zuschlagsfrist: new Date(Date.now() + 40 * 864e5).toLocaleDateString("de-DE") },
+      { id: 4, LV_Nummer: "04", LV_Bezeichnung: "Dachdeckerarbeiten", Projekt: 1, Gewerk: "Dachdecker", Bearbeitungsstand: "Entwurf", Vorbemerkung: "" },
+      { id: 5, LV_Nummer: "06", LV_Bezeichnung: "Fenster", Projekt: 1, Gewerk: "Fenster", Bearbeitungsstand: "Entwurf", Vorbemerkung: "" },
+      { id: 6, LV_Nummer: "08", LV_Bezeichnung: "Trockenbau", Projekt: 1, Gewerk: "Trockenbau", Bearbeitungsstand: "Entwurf", Vorbemerkung: "" }
     ],
     Titel: [],
     Positionen: []
@@ -170,13 +173,105 @@
     });
     tables.Zeiteintraege.push({ id: 100, Projekt: 1, Datum: d(-1), Start: "14:00", Ende: "15:30", Dauer_h: 1.5, LPH: 6, Tags: ["L", 2], Notiz: "Preisanfrage Fenster: Firmen recherchiert", Person: "", Laeuft: false, Aufgabe: 1 });
   }
+  // Einträge (ab 4.0): Notizen und Bauzeitenplan in derselben Tabelle „Aufgaben“
+  {
+    const now = new Date();
+    const d = off => Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + off) / 1000;
+    // Wochentag-genaue Termine: n Wochen ab dem Montag dieser Woche
+    const dow = (now.getDay() + 6) % 7, mo = (w, k = 0) => d(-dow + w * 7 + k);
+    const base = { Projekt: 1, LV: 0, Status: "", Faellig: null, Uhrzeit: "", Prioritaet: false, Person: "", LPH: 0, Taetigkeit: 0, Schaetzung_h: 0,
+      Teilschritte: "", Notiz: "", Wiederholung: "", Erledigt_am: null, Erstellt: d(-12), Beginn: null, Ende: null, Gruppe: "", Folgt_auf: null, Fortschritt: 0 };
+    tables.Aufgaben.forEach(t => Object.assign(t, { Beginn: null, Ende: null, Gruppe: t.Projekt === 1 ? "Planung & Vergabe" : "", Folgt_auf: null, Fortschritt: 0 }));
+    const add = r => tables.Aufgaben.push({ ...base, ...r });
+    add({ id: 11, Titel: "Ausschreibung Rohbau", LV: 1, Status: "erledigt", Erledigt_am: d(-6), LPH: 6, Beginn: mo(-3), Ende: mo(-1, 4), Gruppe: "Planung & Vergabe", Fortschritt: 100 });
+    add({ id: 12, Titel: "Submission LV 02", LV: 1, Status: "offen", Faellig: mo(7, 3), LPH: 7, Beginn: mo(7, 3), Gruppe: "Planung & Vergabe" });
+    add({ id: 13, Titel: "Vergabe Fenster", LV: 5, Beginn: mo(11, 2), Gruppe: "Planung & Vergabe", Folgt_auf: ["L", 1] });
+    add({ id: 14, Titel: "Baustelleneinrichtung", LV: 1, Beginn: mo(9), Ende: mo(9, 4), Gruppe: "Ausführung" });
+    add({ id: 15, Titel: "Rohbau Anbau", LV: 1, Beginn: mo(10), Ende: mo(15, 4), Gruppe: "Ausführung", Folgt_auf: ["L", 14], Notiz: "Betonage Decke EG laut Jour fixe eine Woche später." });
+    add({ id: 16, Titel: "Zimmerer / Dachstuhl", LV: 3, Beginn: mo(16), Ende: mo(18, 4), Gruppe: "Ausführung", Folgt_auf: ["L", 15] });
+    add({ id: 17, Titel: "Fenster", LV: 5, Status: "erledigt", Erledigt_am: d(0), LPH: 6, Schaetzung_h: 4, Erstellt: d(-dow), Notiz: "Holz-Alu statt Kunststoff, Preise bei 3 Firmen anfragen. Anschluss Laibung beachten.", Beginn: mo(17), Ende: mo(20, 4), Gruppe: "Ausführung", Folgt_auf: ["L", 15] });
+    add({ id: 18, Titel: "Dachdecker", LV: 4, Beginn: mo(19), Ende: mo(20, 4), Gruppe: "Ausführung", Folgt_auf: ["L", 16] });
+    add({ id: 19, Titel: "Trockenbau", LV: 6, Beginn: mo(21), Ende: mo(24, 4), Gruppe: "Ausführung", Folgt_auf: ["L", 17] });
+    add({ id: 20, Titel: "Abnahme", Beginn: mo(26, 2), Gruppe: "Ausführung", Folgt_auf: ["L", 19, 18] });
+    add({ id: 21, Titel: "Baustelle: Abdichtung Sockel Nordseite prüfen", Erstellt: d(0), Notiz: "Beim Rundgang aufgefallen: Bitumenbahn an der Ecke Nord-West nicht hochgezogen, Foto im Ordner. Mit Bauleiter Rohbau klären." });
+    add({ id: 22, Titel: "Telefonat Bauherr: Terrassentür breiter", Erstellt: d(0), Status: "offen", Faellig: d(3), LPH: 5, Notiz: "Wunsch 1,26 m statt 1,01 m. Statik prüfen lassen, Auswirkung auf LV 06 Fenster." });
+    add({ id: 23, Titel: "Jour fixe Rohbau", Erstellt: d(dow > 0 ? -1 : 0), Notiz: "Betonage Decke EG verschiebt sich um eine Woche (Lieferung Bewehrung). Zimmerer informiert." });
+    add({ id: 24, Titel: "Idee: Gründach auf Garage", Projekt: 3, Erstellt: d(dow > 1 ? -2 : 0), Notiz: "Extensiv, 8 cm. Kosten grob schätzen, beim nächsten Termin ansprechen." });
+    add({ id: 25, Titel: "Ausführungsfrist Rohbau aus LV 02", LV: 1, Erstellt: d(-10), Notiz: "Laut Vorbemerkungen 12 Wochen ab Auftrag. Im Bauzeitenplan prüfen." });
+    const z = (id, off, a, b, note, task) => { const [h1, m1] = a.split(":").map(Number), [h2, m2] = b.split(":").map(Number);
+      tables.Zeiteintraege.push({ id, Projekt: 1, Datum: d(off), Start: a, Ende: b, Dauer_h: (h2 * 60 + m2 - h1 * 60 - m1) / 60, LPH: 6, Tags: ["L", 2], Notiz: note, Person: "", Laeuft: false, Aufgabe: task }); };
+    if (dow > 0) z(101, -1, "10:00", "11:30", "Jour fixe Rohbau", 23);
+    z(102, 0, "08:00", "09:30", "Anfrage an 3 Firmen", 17);
+    z(103, 0, "13:00", "15:00", "Angebote vergleichen", 17);
+  }
+  if (mode === "ohneplan") tables.Aufgaben.forEach(t => ["Beginn", "Ende", "Gruppe", "Folgt_auf", "Fortschritt"].forEach(k => delete t[k]));
   if (mode === "ohneaufgaben") tables.Zeiteintraege.forEach(e => delete e.Aufgabe);
 
+  // Kalenderabo (ab 4.4): Grist würde den Link per REQUEST holen; der Mock erzeugt Demo-Termine.
+  // ?demo=kalender -> Tabelle Kalender schon eingerichtet, sonst über „Zeiterfassung ⚙“ einrichten
+  function kalDemo(abruf) {
+    const p2 = n => String(n).padStart(2, "0");
+    const day = off => { const x = new Date(); x.setDate(x.getDate() + off); return `${x.getFullYear()}${p2(x.getMonth() + 1)}${p2(x.getDate())}`; };
+    const utc = (off, h, m) => { const x = new Date(); x.setDate(x.getDate() + off); x.setHours(h, m, 0, 0); return x.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z"; };
+    const dow = (new Date().getDay() + 6) % 7;
+    return JSON.stringify({ stand: new Date().toISOString().slice(0, 19) + "Z", abruf, termine: [
+      { uid: "demo-1", s: day(0) + "T090000", tz: "Europe/Berlin", e: day(0) + "T103000", t: "Baustelle 2501-MUS: Abdichtung Sockel", o: "Musterstraße 1, Köln" },
+      { uid: "demo-2", s: utc(-1, 13, 0), e: utc(-1, 14, 30), t: "Jour fixe Anbau M52", o: "Beispielallee 12" },
+      { uid: "demo-3", s: day(-dow) + "T080000", tz: "Europe/Berlin", d: "PT45M", rr: "FREQ=WEEKLY;BYDAY=MO,TH", t: "Bürobesprechung" },
+      { uid: "demo-4", s: day(-2), e: day(-1), t: "Bemusterung Fliesen Garage Birkenallee" },
+      { uid: "demo-5", s: day(-1) + "T163000", tz: "Europe/Berlin", e: day(-1) + "T171500", t: "Telefonat Prüfstatiker 2601" },
+      { uid: "demo-6", s: day(-3) + "T110000", tz: "Europe/Berlin", e: day(-3) + "T120000", t: "Zahnarzt" },
+      { uid: "demo-7", s: day(2) + "T100000", tz: "Europe/Berlin", e: day(2) + "T113000", t: "Baubesprechung (morgen und später)" }
+    ] });
+  }
+  const kalNow = Math.floor(Date.now() / 1000) - 60;
+  tables.Kalender = mode === "kalender" ? [{ id: 1, Name: "Kalender", Person: "", Url: "webcal://p01-caldav.icloud.com/published/2/DEMO", Abruf: kalNow, Ausgeblendet: "", Termine: kalDemo(kalNow) }] : [];
+  if (mode === "kalender") tables.Zeiteintraege.forEach(e => { e.Kalender_ID = ""; });
+  const kalUpdate = () => setTimeout(() => tables.Kalender.forEach(r => { r.Termine = r.Url ? kalDemo(r.Abruf) : ""; }), 900);
+
+  tables.Gewerke = [];   // ab v4.2: fehlt anfangs, „Gewerke einrichten“ legt sie an
+
+  // ab v4.5: Vergabe. ?demo=vergabe füllt Firmen, Angebote und Preise für LV 02 Rohbau (wie im Mockup)
+  if (mode === "vergabe") {
+    const lv1 = tables.Leistungsverzeichnisse[0];
+    Object.assign(lv1, { Bearbeitungsstand: "Ausschreibung", Submission: "05.12.2026, 10:00 Uhr", Wertungsregeln: "", Nebenangebote_zugelassen: true });
+    tables.Leistungsverzeichnisse.forEach(l => { if (!("Wertungsregeln" in l)) Object.assign(l, { Wertungsregeln: "", Nebenangebote_zugelassen: false }); });
+    const F = (id, Name, Ort, g) => ({ id, Name, Strasse: "", PLZ: "", Ort, Ansprechpartner: "", E_Mail: Name.split(" ")[0].toLowerCase() + "@example.com", Telefon: "", Gewerke: g, Aktiv: true, Excel_Zuordnung: "" });
+    tables.Firmen = [F(1, "Bau GmbH Beispiel", "Köln", "Rohbau"), F(2, "Muster Bau KG", "Bonn", "Rohbau"), F(3, "Hoch & Tief AG", "Köln", "Rohbau, Erdarbeiten"),
+      F(4, "Beispiel-Bau Nord GmbH", "Leverkusen", "Rohbau"), F(5, "Bauunternehmung Exempel", "Brühl", "Rohbau"), F(6, "Musterbau Süd e.K.", "Hürth", "Rohbau"), F(7, "Zimmerei Holzbein", "Köln", "Zimmerer")];
+    const t = (d, h, m) => Math.round(new Date(2026, 11, d, h, m).getTime() / 1000);
+    const A = (id, Firma, Kuerzel, Status, Eingang, Quelle, x = {}) => ({ id, LV: 1, Firma, Kuerzel, Art: "Haupt", Status, Angefragt_am: Date.UTC(2026, 10, 25) / 1000, Eingang, Quelle, Datei: Quelle === "Hand" || !Quelle ? "" : "Angebot.pdf",
+      Summe_lt_Bieter: null, Nachlass_Prozent: 0, Nachlass_Betrag: 0, Nachlass_Bedingung: "", Nachlass_erfuellt: false, Skonto_Prozent: 0, Skonto_Tage: 0, Bindefrist: Date.UTC(2027, 0, 15) / 1000, Pruefung: "", Pruefvermerk: "", Ausschluss_Grund: "", Verlauf: "", ...x });
+    tables.Angebote = [
+      A(1, 1, "A", "geprüft", t(4, 14, 12), "Bieter-Excel", { Nachlass_Prozent: 3, Pruefung: JSON.stringify({ unterschrieben: true, texte: true }) }),
+      A(2, 2, "B", "abgegeben", t(5, 9, 41), "Bieter-Excel"),
+      A(3, 3, "C", "abgegeben", t(3, 11, 5), "Excel", { Nachlass_Prozent: 2, Skonto_Prozent: 3, Skonto_Tage: 10 }),
+      A(4, 4, "D", "abgegeben", t(5, 8, 30), "Hand", { Nachlass_Betrag: 500 }),
+      A(5, 5, "E", "kein Angebot", null, "", { Pruefvermerk: "Absage per Mail 01.12. (Auslastung)" }),
+      A(6, 6, "F", "abgegeben", t(5, 11, 20), "Excel")];
+    // Faktoren je Bieter, einzelne Ausreißer wie im Mockup
+    const fac = { 1: 0.95, 2: 1.02, 3: 1.08, 4: 1.03, 6: 0.93 };
+    const special = { "02.02.0010": { 2: 19 }, "02.03.0010": { 4: null }, "04.01.0010": { 4: 213 }, "01.01.0010": { 2: 2900 } };
+    tables.Angebotspreise = [];
+    let ap = 0;
+    tables.Positionen.filter(p => tables.Titel.find(x => x.id === p.Titel)?.Leistungsverzeichnis === 1).forEach((p, i) => {
+      for (const bid of [1, 2, 3, 4, 6]) {
+        let ep = Math.round(p.Einheitspreis * fac[bid] * (1 + ((i * 7 + bid * 3) % 9 - 4) / 100));
+        const sp = special[p.Positionsnummer];
+        if (sp && bid in sp) ep = sp[bid];
+        const gb = ep == null ? null : Math.round(ep * p.Menge * 100) / 100 + (bid === 3 && p.Positionsnummer === "03.01.0030" ? 98.73 : 0);
+        tables.Angebotspreise.push({ id: ++ap, Angebot: bid, Position: p.id, EP: ep, GB_lt_Bieter: bid === 4 ? null : gb, Enthalten: false, Hingenommen: false, Geprueft: false, Bemerkung: "", GB: ep == null ? 0 : Math.round(ep * p.Menge * 100) / 100 });
+      }
+    });
+  } else { tables.Firmen = []; tables.Angebote = []; tables.Angebotspreise = []; }
   const missing = new Set(empty ? ["Projekte", "Leistungsverzeichnisse", "Titel", "Positionen", "Zeiteintraege", "Tags"] : mode === "ohnezeit" ? ["Zeiteintraege", "Tags"] : mode === "ohnemengen" ? ["Variablen"] : mode === "ohneaufgaben" ? ["Aufgaben"] : []);
   if (empty) for (const t of [...missing, "Variablen", "Aufgaben"]) { tables[t] = []; missing.add(t); }
+  missing.add("Gewerke");
+  if (mode !== "vergabe") ["Firmen", "Angebote", "Angebotspreise"].forEach(t => missing.add(t));
+  if (mode !== "kalender") missing.add("Kalender");
   if (mode === "ohnezeit") { tables.Aufgaben = []; missing.add("Aufgaben"); }
 
-  const columns = { Projekte: new Set(), Leistungsverzeichnisse: new Set(), Titel: new Set(), Positionen: new Set(), Zeiteintraege: new Set(), Tags: new Set(), Variablen: new Set(), Aufgaben: new Set() };
+  const columns = { Gewerke: new Set(), Projekte: new Set(), Leistungsverzeichnisse: new Set(), Titel: new Set(), Positionen: new Set(), Zeiteintraege: new Set(), Tags: new Set(), Variablen: new Set(), Aufgaben: new Set(), Kalender: new Set(), Firmen: new Set(), Angebote: new Set(), Angebotspreise: new Set() };
   for (const [t, rows] of Object.entries(tables)) rows.forEach(r => Object.keys(r).forEach(k => k !== "id" && columns[t].add(k)));
   if (!empty) columns.Positionen.add("Gesamtpreis");
 
@@ -234,8 +329,29 @@
             ret.push(null);
           } else if (type === "ModifyColumn") {
             ret.push(null);
+          } else if (type === "BulkAddRecord") {
+            const ids = [];
+            a[0].forEach((_, i) => {
+              const id = next(t), rec = { id };
+              for (const [k, vals] of Object.entries(a[1])) { rec[k] = vals[i]; columns[t].add(k); }
+              tables[t].push(rec); ids.push(id);
+            });
+            ret.push(ids);
+          } else if (type === "BulkUpdateRecord") {
+            a[0].forEach((id, i) => { const r = tables[t].find(x => x.id === id); if (r) for (const [k, vals] of Object.entries(a[1])) r[k] = vals[i]; });
+            ret.push(null);
+          } else if (type === "RemoveColumn") {
+            columns[t].delete(a[0]); tables[t].forEach(r => delete r[a[0]]);
+            ret.push(null);
+          } else if (type === "RenameColumn") {
+            columns[t].delete(a[0]); columns[t].add(a[1]);
+            tables[t].forEach(r => { r[a[1]] = r[a[0]]; delete r[a[0]]; });
+            ret.push(null);
+          } else if (type === "SetDisplayFormula") {
+            ret.push(null);
           } else throw new Error("Mock: unbekannte Aktion " + type);
         }
+        if (actions.some(x => x[1] === "Kalender" && /Record/.test(x[0]))) kalUpdate();
         await new Promise(r => setTimeout(r, 60));
         return { actionNum: 1, retValues: ret };
       }

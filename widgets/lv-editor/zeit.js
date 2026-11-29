@@ -118,6 +118,7 @@ async function ztFetch() {
     for (const c of d.cols) if (!(c.id in have[d.table])) ztMissing.push({ col: true, table: d.table, ...c });
   }
   zdb.hasTask = !!e && "Aufgabe" in e;
+  zdb.hasKal = !!e && "Kalender_ID" in e;      // Kalenderabo (ab 4.4)
   zdb.tags = rows(t).map(r => ({ id: r.id, name: r.Name || "", color: r.Farbe || "#a1a1aa", desc: r.Beschreibung || "", active: r.Aktiv !== false }));
   zdb.entries = rows(e).map(r => {
     const start = toMin(r.Start), end = toMin(r.Ende), running = isActive(r.Laeuft);
@@ -125,9 +126,10 @@ async function ztFetch() {
     return {
       id: r.id, project: refId(r.Projekt), date: secToKey(r.Datum), start, end, running,
       hours: num(r.Dauer_h), lp: Number(r.LPH) || null, tags, note: r.Notiz || "", person: r.Person || "",
-      task: refId(r.Aufgabe)
+      task: refId(r.Aufgabe), kal: r.Kalender_ID || ""
     };
   }).filter(x => x.date);
+  if (typeof kalFetch === "function") await kalFetch();
 }
 
 function durOf(e) {
@@ -158,6 +160,7 @@ function entryFields(x) {
   };
   if (x.person != null) f.Person = x.person;
   if (zdb.hasTask) f.Aufgabe = x.task || 0;     // Verknüpfung zur Aufgabe (ab 3.0)
+  if (zdb.hasKal && x.kal !== undefined) f.Kalender_ID = x.kal || "";   // übernommener Kalendertermin (ab 4.4)
   return f;
 }
 
@@ -508,6 +511,7 @@ function ztDayCalHtml(k) {
       ${h > 58 ? `<div class="ztg">${e.tags.map(tagChip).join("")}</div>` : ""}${h > 90 && e.note ? `<div class="nt">${esc(e.note)}</div>` : ""}
       ${e.running ? "" : '<i class="rz"></i>'}</div>`;
   }
+  if (typeof kalDayBlocks === "function") col += kalDayBlocks(k);
   if (k === today) { const x = nowMin() / 60; if (x >= CAL.h0 && x <= CAL.h1) col += `<div class="now" style="top:${(x - CAL.h0) * CAL.px}px"></div>`; }
   col += `</div>`;
   const untimed = es.filter(e => e.start == null);
@@ -573,7 +577,7 @@ function ztListMainHtml() {
     return `<div class="zday"><div class="zdh ${k === today ? "today" : ""} ${k === ztDayKey() ? "cur" : ""}" data-day="${k}" title="Im Tageskalender zeigen"><b>${fmtDay(k)}</b>${es.length} ${es.length === 1 ? "Eintrag" : "Einträge"}<span class="s">${hrs(sum)}</span></div>${es.map(ztRowHtml).join("")}</div>`;
   }).join("");
   const tot = list.reduce((s, e) => s + durOf(e), 0);
-  return ztQuickHtml() + ztCheckHtml() + (groups
+  return ztQuickHtml() + ztCheckHtml() + (typeof kalHtml === "function" ? kalHtml() : "") + (groups
     ? `${groups}<div class="zfoot">Summe KW ${isoWeek(ztRange().from)}: <b>${hrs(tot)}</b>${ztPerson() ? ` · ${esc(ztPerson())}` : ""}</div>`
     : `<div class="zt-empty">Keine Einträge in dieser Woche. Oben eintragen oder im Kalender eine Zeit aufziehen.</div>`);
 }
@@ -659,6 +663,7 @@ function ztCalHtml(dayList = null) {
         ${h > 58 ? `<div class="ztg">${e.tags.map(tagChip).join("")}</div>` : ""}${h > 90 && e.note ? `<div class="nt">${esc(e.note)}</div>` : ""}
         ${e.running ? "" : '<i class="rz"></i>'}</div>`;
     }
+    if (typeof kalDayBlocks === "function") cols += kalDayBlocks(k);
     if (k === today) { const n = nowMin() / 60; if (n >= CAL.h0 && n <= CAL.h1) cols += `<div class="now" style="top:${(n - CAL.h0) * CAL.px}px"></div>`; }
     cols += `</div>`;
   });
@@ -1095,6 +1100,7 @@ function ztOpenSetup() {
   $("zsSoll").value = String(ztSoll()).replace(".", ",");
   ztTagDraft = zdb.tags.map(t => ({ ...t }));
   ztDrawTagDraft();
+  if (typeof kalSetupOpen === "function") kalSetupOpen();
   $("ztSetupDialog").showModal();
 }
 function ztDrawTagDraft() {
@@ -1119,6 +1125,7 @@ async function ztSaveSetup(ev) {
       if (o && (o.name !== f.Name || o.color !== f.Farbe || o.desc !== f.Beschreibung || o.active !== f.Aktiv)) actions.push(["UpdateRecord", ZT.tags, t.id, f]);
     }
   }
+  if (typeof kalSetupSave === "function" && !(await kalSetupSave())) return;
   $("ztSetupDialog").close();
   if (actions.length) await apply(actions, { refresh: false });
   if (soll !== num(settings.soll)) {

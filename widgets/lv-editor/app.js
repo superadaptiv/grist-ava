@@ -4,7 +4,7 @@
 // ======================================================
 "use strict";
 
-const VERSION = "4.1";
+const VERSION = "4.5";
 
 const T = {
   projects: "Projekte",
@@ -283,6 +283,7 @@ async function fetchAll() {
   if (typeof mgFetch === "function") await mgFetch(); // Mengen & Variablen (mengen.js)
   if (typeof agFetch === "function") await agFetch(); // Aufgaben (aufgaben.js)
   if (typeof gwFetch === "function") await gwFetch(); // Gewerke (gewerke.js, ab v4.2)
+  if (typeof vgFetch === "function") await vgFetch(); // Vergabe (vergabe.js, ab v4.5)
 }
 
 async function loadChoices() {
@@ -844,6 +845,7 @@ function renderAll() {
   if (view === "tasks" && !agIsBusy()) agRender();
   if (view === "notes" && !agIsBusy()) ntRender();
   if (view === "plan" && !agIsBusy() && !plDrag) plRender();
+  if (view === "vergabe" && typeof vgRender === "function" && !vgIsBusy()) vgRender();
 }
 
 // Variablenliste nicht neu zeichnen, während darin getippt wird
@@ -1152,7 +1154,9 @@ function setView(v) {
   $("tasksView").hidden = v !== "tasks";
   $("notesView").hidden = v !== "notes";
   $("planView").hidden = v !== "plan";
-  const full = ["projects", "time", "mengen", "tasks", "notes", "plan"].includes(v);
+  if ($("vergabeView")) $("vergabeView").hidden = v !== "vergabe";
+  $("app").classList.toggle("vg", v === "vergabe");
+  const full = ["projects", "time", "mengen", "tasks", "notes", "plan", "vergabe"].includes(v);
   document.querySelector(".mid").classList.toggle("projview", full);
   $("app").classList.toggle("wide", ["time", "mengen", "tasks", "notes", "plan"].includes(v));
   if (v !== "time" && v !== "tasks" && typeof ztDayside === "function") ztDayside(false);
@@ -1168,6 +1172,7 @@ function setView(v) {
   if (v === "tasks") agRender();
   if (v === "notes") ntRender();
   if (v === "plan") plRender();
+  if (v === "vergabe" && typeof vgRender === "function") vgRender();
   if (!full) renderHeader();
 }
 
@@ -2302,7 +2307,7 @@ const exportName = ext => {
 };
 
 // Zellen-Stile (Index in cellXfs)
-const XS = { text: 0, bold: 1, qty: 2, money: 3, moneyB: 4, wrap: 5, head: 6, title: 7, note: 8, h1: 9, sub: 10, moneySub: 11, big: 12, center: 13 };
+const XS = { text: 0, bold: 1, qty: 2, money: 3, moneyB: 4, wrap: 5, head: 6, title: 7, note: 8, h1: 9, sub: 10, moneySub: 11, big: 12, center: 13, input: 14 };
 const XLSX_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.000"/><numFmt numFmtId="165" formatCode="#,##0.00"/></numFmts>
@@ -2313,11 +2318,12 @@ const XLSX_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <font><b/><sz val="13"/><name val="Arial"/></font>
 <font><sz val="9"/><color rgb="FF666666"/><name val="Arial"/></font>
 </fonts>
-<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>
-<fill><patternFill patternType="solid"><fgColor rgb="FFF1F1F3"/><bgColor indexed="64"/></patternFill></fill></fills>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFF1F1F3"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFFFF8DC"/><bgColor indexed="64"/></patternFill></fill></fills>
 <borders count="3"><border/><border><bottom style="thin"><color rgb="FF999999"/></bottom></border><border><top style="thin"><color rgb="FF999999"/></top></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="14">
+<cellXfs count="15">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top"/></xf>
 <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top"/></xf>
 <xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top"/></xf>
@@ -2332,6 +2338,7 @@ const XLSX_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <xf numFmtId="165" fontId="1" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>
 <xf numFmtId="165" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" horizontal="center"/></xf>
+<xf numFmtId="165" fontId="0" fillId="3" borderId="0" xfId="0" applyNumberFormat="1" applyFill="1" applyAlignment="1" applyProtection="1"><alignment vertical="top"/><protection locked="0"/></xf>
 </cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`;
@@ -2341,7 +2348,7 @@ const xmlEsc = v => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
 const colName = i => String.fromCharCode(65 + i);
 
 // Baut ein Tabellenblatt aus Zeilen. Zelle: {v, s, f} – v Zahl oder Text, f Formel (ohne „=“)
-function sheetXml(rows, { cols, freeze, landscape, footer } = {}) {
+function sheetXml(rows, { cols, freeze, landscape, footer, protect } = {}) {
   const out = rows.map((cells, r) => {
     const cs = (cells || []).map((c, i) => {
       if (c == null) return "";
@@ -2363,6 +2370,7 @@ function sheetXml(rows, { cols, freeze, landscape, footer } = {}) {
 <sheetFormatPr defaultRowHeight="13"/>
 <cols>${cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>
 <sheetData>${out}</sheetData>
+${protect ? '<sheetProtection sheet="1" objects="1" scenarios="1" formatColumns="0" formatRows="0" sort="1" autoFilter="1"/>' : ""}
 <pageMargins left="0.6" right="0.4" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>
 <pageSetup paperSize="9" orientation="${landscape ? "landscape" : "portrait"}" fitToWidth="1" fitToHeight="0"/>
 <headerFooter><oddFooter>&amp;L&amp;8 ${xmlEsc(footer ?? exportName("").replace(/_/g, " "))}&amp;C&amp;8 Druck: &amp;D&amp;R&amp;8 Seite &amp;P von &amp;N</oddFooter></headerFooter>
@@ -2385,7 +2393,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
 </Relationships>`],
     ["xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-<sheets>${sheets.map((s, i) => `<sheet name="${xmlEsc(s.name.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets>
+<sheets>${sheets.map((s, i) => `<sheet name="${xmlEsc(s.name.slice(0, 31))}" sheetId="${i + 1}"${s.hidden ? ' state="hidden"' : ""} r:id="rId${i + 1}"/>`).join("")}</sheets>
 <calcPr calcId="191029" fullCalcOnLoad="1"/>
 </workbook>`],
     ["xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -2412,6 +2420,7 @@ function exportXlsx(withPrices = true) {
   const H = XS.head;
   add([{ v: "OZ", s: H }, { v: "Kurztext", s: H }, { v: "Langtext", s: H }, { v: "Menge", s: H }, { v: "ME", s: H }, { v: "EP in €", s: H }, { v: "GB in €", s: H }, { v: "Art", s: H }]);
   const sumRow = new Map(); // Titel-ID -> Excel-Zeile seiner Summe
+  const idRows = [];        // ab v4.5: Bieter-Excel merkt sich Zeile, OZ und Positions-ID im versteckten Blatt „_lv“
 
   const draw = parentId => {
     for (const t of childrenOf(parentId)) {
@@ -2428,11 +2437,12 @@ function exportXlsx(withPrices = true) {
           { v: p.Langtext || "", s: XS.wrap },
           { v: menge, s: XS.qty },
           { v: p.Einheit || "", s: XS.center },
-          ep == null ? { v: "", s: XS.money } : { v: ep, s: XS.money },
+          ep == null ? { v: "", s: XS.input } : { v: ep, s: XS.money },
           k === "normal" ? { f: `ROUND(D${r}*F${r},2)`, v: withPrices ? lineTotal(p) : 0, s: XS.money } : { v: "nur EP", s: XS.note },
           { v: k === "normal" ? "" : TYPE_LABEL[k] }
         ]);
         if (k === "normal") refs.push(`G${r}`);
+        idRows.push([r, p.Positionsnummer, p.id, p.Kurztext || "", menge, p.Einheit || "", k]);
       }
       draw(t.id);
       for (const c of childrenOf(t.id)) if (sumRow.has(c.id)) refs.push(sumRow.get(c.id));
@@ -2460,9 +2470,17 @@ function exportXlsx(withPrices = true) {
   const rv = add([null, { v: `zzgl. ${String(settings.mwst).replace(".", ",")} % MwSt.` }, null, null, null, null, { f: `ROUND(G${rn}*${rate},2)`, v: round2(net * rate), s: XS.money }]);
   add([null, { v: "LV-Summe brutto", s: XS.bold }, null, null, null, null, { f: `G${rn}+G${rv}`, v: round2(net + net * rate), s: XS.moneyB }]);
 
-  const xml = sheetXml(rows, { cols: [13, 34, 64, 11, 7, 12, 14, 11], freeze: 5, landscape: true });
+  const xml = sheetXml(rows, { cols: [13, 34, 64, 11, 7, 12, 14, 11], freeze: 5, landscape: true, protect: !withPrices });
   const name = exportName(withPrices ? ".xlsx" : "_Bieter.xlsx");
-  downloadBlob(buildWorkbook([{ name: `LV ${lvNr(l)}`, xml }]), name);
+  const sheets = [{ name: `LV ${lvNr(l)}`, xml }];
+  if (!withPrices) {
+    // Kennung für den Rücklauf (Vergabe › Angebot einlesen): LV, Stand, Positions-IDs
+    const stand = new Date().toISOString();
+    const kenn = [["grist-ava", "LV-Kennung", l.id, lvNr(l), lvName(l), stand, pr.id],
+      ["Zeile", "OZ", "Position", "Kurztext", "Menge", "Einheit", "Art"], ...idRows];
+    sheets.push({ name: "_lv", hidden: true, xml: sheetXml(kenn.map(r => r.map(v => ({ v }))), { cols: [8, 14, 10, 40, 10, 8, 10], footer: "", protect: true }) });
+  }
+  downloadBlob(buildWorkbook(sheets), name);
   toast(`„${name}“ heruntergeladen. Öffnet in Excel und LibreOffice Calc.`);
 }
 

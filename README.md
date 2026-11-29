@@ -5,7 +5,7 @@ AVA-System (Ausschreibung · Vergabe · Abrechnung) als Custom Widgets für **Gr
 | Widget | Ordner | Status |
 |---|---|---|
 | LV-Editor | `widgets/lv-editor/` | v2.0: Gliederung, OZ, Druck, Typst |
-| Preisspiegel | `widgets/preisspiegel/` | geplant |
+| Vergabe / Preisspiegel | im LV-Editor, Reiter „Vergabe“ | v4.5: Firmen, Bieter, Einlesen, Preisspiegel, Wertung |
 | Aufmaß / Rechnung | `widgets/abrechnung/` | geplant |
 
 **Neu einrichten? → [Schritt-für-Schritt-Anleitung](docs/einrichtung.md)**

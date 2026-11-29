@@ -1,0 +1,47 @@
+/* ======================================================
+   Kalenderabo (ab v4.4): Vorschläge aus dem Kalender
+   ====================================================== */
+.kal-i { width: 14px; height: 14px; vertical-align: -2px; flex: none; }
+
+.zq-kal { background: var(--surface); border: 1px dashed var(--line-2); border-radius: 10px; padding: 6px 6px 6px; margin: 0 0 18px; font-size: 12.5px; }
+.zk-h { display: flex; align-items: center; gap: 8px; padding: 2px 6px 6px; }
+.zk-h .kal-i { color: var(--accent); }
+.zk-h b { font-weight: 600; }
+.zk-n { font: 600 10.5px var(--mono); background: var(--accent-soft); color: var(--accent); border-radius: 4px; padding: 1px 6px; }
+.zk-h .link { font-size: 12px; padding: 2px 6px; }
+.zk-row { display: grid; grid-template-columns: 70px 92px minmax(0, 1fr) auto 26px; gap: 10px; align-items: center; padding: 5px 6px; border-top: 1px solid var(--line); }
+.zk-row:hover { background: var(--hover); }
+.zk-d { font-size: 12px; color: var(--ink); white-space: nowrap; }
+.zk-tm { font: 12px var(--mono); color: var(--muted); white-space: nowrap; }
+.zk-t { min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+.zk-t b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zk-t small { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zk-use { padding: 3px 10px; font-size: 12px; }
+.zk-x { border: 0; background: none; color: var(--muted); border-radius: 5px; padding: 2px 6px; }
+.zk-x:hover { background: var(--line); color: var(--ink); }
+.zk-err { color: var(--danger); padding: 6px; border-top: 1px solid var(--line); }
+.zk-empty { color: var(--muted); padding: 6px; border-top: 1px solid var(--line); }
+.zk-more { display: block; margin: 2px 0 0; font-size: 12px; }
+
+/* gestrichelte Termine im Tages- und Wochenkalender */
+.zcal .blk.kal { left: 4px; right: 4px; background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(0,0,0,.025) 6px 12px), var(--surface);
+  border: 1px dashed #a1a1aa; border-left: 3px dashed #a1a1aa; color: #52525b; cursor: pointer; z-index: 0; opacity: .95; }
+.zcal .blk.kal.half { left: 50%; z-index: 2; background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(0,0,0,.03) 6px 12px), var(--surface); box-shadow: -4px 0 8px rgba(0,0,0,.06); }
+.zcal .blk.kal:hover { border-color: var(--accent); color: var(--ink); box-shadow: none; }
+.zcal .blk.kal b { font-weight: 500; display: flex; gap: 4px; align-items: center; }
+.zcal .blk.kal b .kal-i { width: 12px; height: 12px; color: var(--accent); }
+
+.zs-kal-info { margin-top: -4px; }
+.zs-kal-info.err { color: var(--danger); }
+.zs-kal-info:empty { display: none; }
+
+/* Handy */
+@media (max-width: 760px) {
+  .zk-row { grid-template-columns: minmax(0, 1fr) auto 26px; grid-template-areas: "t use x" "d use x"; row-gap: 2px; padding: 8px 6px; }
+  .zk-t { grid-area: t; flex-direction: column; gap: 0; }
+  .zk-t b { white-space: normal; font-size: 14px; }
+  .zk-d { grid-area: d; display: inline; }
+  .zk-tm { grid-area: d; margin-left: 74px; }
+  .zk-use { grid-area: use; }
+  .zk-x { grid-area: x; }
+}

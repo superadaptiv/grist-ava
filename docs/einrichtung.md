@@ -164,6 +164,68 @@ Keine Änderung an den Tabellen nötig.
 - **Ausgewählte Zeile:** Akzentstrich links und feiner Rahmen statt Flächenfarbe.
 - **Bauzeitenplan:** Knopf **◆ Meilenstein** neben **+ Balken**. Rechts unter **Art** lässt sich ein Eintrag zwischen Balken und Meilenstein umschalten. Neben **Vorgänger** gibt es jetzt **Nachfolger** mit „+ Nachfolger …“; ein neuer Nachfolger rückt bei Bedarf hinter den Eintrag.
 
+## Schritt 11c (neu in 4.4): Kalenderabo für die Zeiterfassung
+Termine, die du unterwegs im Kalender auf dem Handy einträgst, erscheinen in der Zeiterfassung als Vorschläge. Ein Klick auf **Übernehmen** öffnet den Eintrag mit Datum, Uhrzeit, Titel und (wenn erkennbar) Projekt; **Speichern** bucht ihn.
+
+**Warum Grist den Kalender holt und nicht der Browser:** iCloud, Google und Outlook erlauben keinen Abruf ihrer Kalender-Links aus fremden Webseiten (CORS). Das Widget im Browser kann den Link also nicht laden. Grist kann es über die Formel-Funktion `REQUEST`, die auf dem Server läuft. Die ist aus Sicherheitsgründen ab Werk aus.
+
+**A. Einmalig auf dem NAS: REQUEST in Grist einschalten**
+1. UGOS → **Docker** → **Container** → `grist` → **Bearbeiten** (bzw. im Projekt die `docker-compose.yml`).
+2. Bei den **Umgebungsvariablen** hinzufügen: `GRIST_ENABLE_REQUEST_FUNCTION` = `true`
+   In einer compose-Datei:
+   ```yaml
+   environment:
+     - GRIST_ENABLE_REQUEST_FUNCTION=true
+   ```
+3. Container **neu starten**. Die Daten bleiben dabei erhalten (sie liegen im Ordner `persist`).
+4. Das NAS braucht Internet, damit Grist den Kalender erreicht.
+
+Hinweis: Mit dieser Einstellung darf jede Formel in jedem Dokument dieses Grist-Servers Webadressen abrufen. Für ein Grist, das nur im eigenen Netz läuft und nur von dir benutzt wird, ist das unkritisch. Grist von außen erreichbar machen solltest du damit nicht ohne Weiteres.
+
+**B. Kalender-Link holen** (am besten ein eigener Kalender, z. B. „Büro“, damit private Termine draußen bleiben)
+- **iCloud (iPhone):** Kalender-App → **Kalender** → ⓘ neben dem Kalender → **Öffentlicher Kalender** einschalten → **Link teilen** → kopieren. Am Mac: Kalender-App → Rechtsklick auf den Kalender → **Teilen** → **Öffentlicher Kalender**.
+- **Google:** calendar.google.com → Einstellungen → Kalender wählen → **Privatadresse im iCal-Format**.
+- **Outlook / Microsoft 365:** Einstellungen → Kalender → Freigegebene Kalender → **Kalender veröffentlichen** → ICS-Link.
+
+Der Link ist geheim: Wer ihn kennt, kann den Kalender lesen. Er liegt danach in deinem Grist-Dokument (und in den Sicherungen).
+
+**C. In der App eintragen**
+1. Zeiterfassung → oben rechts **⚙** (Einstellungen) → Abschnitt **Kalenderabo** → Link einfügen → **Speichern**.
+2. Beim ersten Mal fragt die App, ob sie die Tabelle **Kalender** und die Spalte **Zeiteintraege.Kalender_ID** anlegen darf → bestätigen.
+3. Nach ein paar Sekunden steht in der Liste der Block **„Aus dem Kalender“**. Im Tages- und Wochenkalender erscheinen die Termine gestrichelt.
+
+**So funktioniert es im Alltag**
+- Gezeigt werden Termine der angezeigten Woche, die schon begonnen haben und noch nicht gebucht sind. Gebuchte verschwinden, **✕** blendet einen Termin aus (z. B. privat).
+- Das Projekt wird erkannt, wenn Projektnummer, Projektname oder Straße im Titel, Ort oder in der Beschreibung des Termins stehen, z. B. „2501-MUS Baustelle“.
+- Die App holt den Kalender beim Öffnen der Zeiterfassung höchstens alle 15 Minuten neu, **↻ abrufen** holt sofort. iCloud und Google geben neue Termine selbst oft erst nach einigen Minuten im Link heraus.
+- Wiederholte Termine (täglich, wöchentlich, monatlich, jährlich) und Ausnahmen werden aufgelöst. Mehrtägige Termine (Urlaub, Messe) werden nicht vorgeschlagen.
+- Mehrere Personen: Wer in den Einstellungen einen Namen eingetragen hat, bekommt eine eigene Zeile in der Tabelle Kalender und sieht nur den eigenen Kalender.
+
+**Wenn es nicht klappt**
+| Meldung im Block | Lösung |
+|---|---|
+| „Grist darf noch keine Links abrufen …“ | Schritt A fehlt oder der Container wurde nicht neu gestartet. |
+| „… nicht erreichbar (Internet/DNS …)“ | Das NAS kommt nicht ins Internet oder der Link ist falsch geschrieben. |
+| „… antwortet mit 404/403“ | Der Kalender ist nicht mehr öffentlich bzw. der Link wurde neu erzeugt. Neuen Link eintragen. |
+| bleibt bei „wird abgerufen …“ | In Grist unter **Rohdaten → Kalender** die Spalte **Termine** ansehen; dort steht ggf. ein Fehler. |
+
+## Schritt 11d (neu in 4.5): Vergabe mit Preisspiegel
+Unter **Dokumente** gibt es den Reiter **Vergabe** direkt hinter LV. Oben wählst du das LV (LVs im Stand „Ausschreibung“ stehen zuerst), darunter drei Ansichten: **Angebote · Preisspiegel · Wertung**.
+
+1. Beim ersten Öffnen erscheint **Vergabe einrichten** → **Jetzt einrichten**. Angelegt werden die Tabellen **Firmen**, **Angebote** und **Angebotspreise** sowie die Spalten **Leistungsverzeichnisse.Wertungsregeln** und **.Nebenangebote_zugelassen**. Bestehende Daten werden nicht verändert.
+2. **Firmen:** Einstellungen (Zahnrad) → **Firmen bearbeiten …**, oder direkt beim Hinzufügen eines Bieters. Firmen mit dem Gewerk des LV stehen in der Bieterauswahl oben.
+3. **Bieter:** Vergabe → Angebote → **+ Bieter**. Jeder Bieter bekommt einen Buchstaben (A, B, C …) und den Status „angefragt“.
+4. **Preise erfassen**, drei Wege:
+   - **Bieter-Excel dieser App:** Den Rücklauf der Datei „…_Bieter.xlsx“ mit **Angebot einlesen** wählen. Ab 4.5 enthält diese Datei ein verstecktes Blatt „_lv“ mit LV-Kennung, Stand und Positions-IDs, und nur die EP-Spalte ist zum Ausfüllen frei (Blattschutz ohne Kennwort). Ältere Bieter-Dateien gehen auch, dann über die OZ.
+   - **Fremde Excel / CSV:** Spalten einmal zuordnen (OZ, EP, ggf. GB, Kurztext, Menge, Einheit). Die Zuordnung wird je Firma gemerkt. Alte .xls-Dateien vorher als .xlsx speichern.
+   - **Von Hand** (Papierangebot): im Preisspiegel oben **Preise von Hand …** und den Bieter wählen, dann EP eintippen. Tab oder Enter springt zur nächsten Position. „enthalten“ und „0“ sind gültige Angaben, leer heißt „Preis fehlt“.
+5. Beim Einlesen prüft die App: LV-Kennung, fehlende oder neue Positionen, geänderte Texte/Mengen/Einheiten, Rechenfehler (gewertet wird mit dem EP), fehlende Preise, Summe gegen das Angebotsschreiben und auffällige Preise. Erneutes Einlesen ersetzt die Preise, der alte Stand bleibt im Verlauf am Angebot.
+6. **Preisspiegel:** Bieter in Reihenfolge der Wertung, niedrigster Preis grün, höchster rot, auffällig (unter 60 % oder über 140 % vom Mittel der anderen) orange umrandet, fehlende Preise schraffiert, Σ = Rechenfehler. Eine Zeile anklicken zeigt rechts alle Preise, die Erklärung und „Was wäre wenn“ (Menge ±30 %).
+7. **Wertung:** Summe nach Prüfung, Nachlass, Skonto (nur wenn eingeschaltet), Wertungssumme netto/brutto, Abweichung zum Kostenansatz, Eventualpositionen einzeln. Rechts die Rangfolge und die **Wertungsregeln** (je LV, „ändern“).
+8. Nach der Submission eingegangene Angebote (Eingang nach dem Termin im Feld **Submission** der LV-Angaben) bleiben sichtbar, werden aber nicht gewertet. Ausgeschlossene ebenso.
+
+Noch nicht enthalten (folgt): GAEB-Import, Nebenangebote, Zuschlag mit Auftrag und Auftrags-LV, Briefe (Absagen, Auftragsschreiben).
+
 ## Schritt 12: Kurz prüfen
 - In **Rohdaten → Positionen** sollte die Spalte **Titel** den Titelnamen zeigen und keine Zahl.
   Falls doch eine Zahl erscheint: Spalte anklicken → rechts **Spalte anzeigen** → *Titelbezeichnung* wählen.
@@ -272,6 +334,7 @@ Wer die Tabellen von Hand anlegen will, muss die Spalten-IDs **genau so** schrei
 | Person | Text |
 | Laeuft | Toggle (Timer läuft) |
 | Aufgabe | Referenz → Aufgaben (ab 3.0, Spalte anzeigen: Titel) |
+| Kalender_ID | Text (ab 4.4, übernommener Kalendertermin, vom Widget gepflegt) |
 
 **Aufgaben** (ab 3.0)
 | Spalten-ID | Typ |
@@ -310,6 +373,53 @@ Status leer = keine Aufgabe (Notiz oder nur Plan).
 | KG_DIN276 | Text |
 | VOB_C | Text |
 | Ausgeblendet | Umschalter (nicht mehr in Auswahllisten) |
+
+### Kalender (ab 4.4)
+| Spalte | Typ |
+|---|---|
+| Name | Text |
+| Person | Text (leer = für alle) |
+| Url | Text (ICS-Link, webcal:// oder https://) |
+| Abruf | Numerisch (Zeitpunkt des letzten Abrufs, vom Widget gesetzt) |
+| Ausgeblendet | Text (ausgeblendete Termine, vom Widget gepflegt) |
+| Termine | **Formel** (Text): holt den Link mit `REQUEST` und gibt die Termine als JSON zurück. Die Formel steht in `kalender.js` (`KAL_FORMULA`). |
+
+### Vergabe (ab 4.5)
+**Firmen**
+| Spalte | Typ |
+|---|---|
+| Name, Strasse, PLZ, Ort, Ansprechpartner, E_Mail, Telefon | Text |
+| Gewerke | Referenzliste → Gewerke (ohne Tabelle Gewerke: Text) |
+| Aktiv | Umschalter |
+| Excel_Zuordnung | Text (gemerkte Spaltenzuordnung, vom Widget gepflegt) |
+
+**Angebote**
+| Spalte | Typ |
+|---|---|
+| LV | Referenz → Leistungsverzeichnisse |
+| Firma | Referenz → Firmen |
+| Kuerzel | Text (A, B, C …) |
+| Art | Auswahl: Haupt, Neben |
+| Status | Auswahl: angefragt, abgegeben, geprüft, Zuschlag, Absage, kein Angebot, ausgeschlossen |
+| Angefragt_am, Bindefrist | Datum |
+| Eingang | Datum und Uhrzeit (Europe/Berlin) |
+| Quelle | Auswahl: Bieter-Excel, Excel, CSV, GAEB, Hand |
+| Datei, Nachlass_Bedingung, Pruefvermerk, Ausschluss_Grund | Text |
+| Summe_lt_Bieter, Nachlass_Prozent, Nachlass_Betrag, Skonto_Prozent, Skonto_Tage | Numerisch |
+| Nachlass_erfuellt | Umschalter |
+| Pruefung, Verlauf | Text (JSON, vom Widget gepflegt) |
+
+**Angebotspreise** (ein Datensatz je Angebot und Position)
+| Spalte | Typ |
+|---|---|
+| Angebot | Referenz → Angebote |
+| Position | Referenz → Positionen |
+| EP, GB_lt_Bieter | Numerisch (EP leer = Preis fehlt) |
+| Enthalten, Hingenommen, Geprueft | Umschalter |
+| Bemerkung | Text (Vermerke mit Datum) |
+| GB | **Formel:** `ROUND(($Position.Menge or 0) * ($EP or 0), 2)` |
+
+**Leistungsverzeichnisse** zusätzlich: Wertungsregeln (Text, JSON), Nebenangebote_zugelassen (Umschalter).
 
 ## Anhang B: Wenn etwas nicht klappt
 | Problem | Lösung |

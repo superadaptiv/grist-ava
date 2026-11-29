@@ -22,15 +22,15 @@ Die OZ wird gespeichert und nicht als Formel berechnet. So bleibt sie nach dem V
 ### Stammdaten
 | Tabelle | Zweck |
 |---|---|
-| **Firmen** | Bieter und Auftragnehmer: Name, Anschrift, Ansprechpartner, Gewerke, E-Mail |
+| **Firmen** | *ab v4.5 umgesetzt:* Name, Strasse, PLZ, Ort, Ansprechpartner, E_Mail, Telefon, Gewerke (RefList), Aktiv, Excel_Zuordnung |
 | **Einheiten** | Einheitenliste statt Choice-Spalte (Kürzel, Bezeichnung, GAEB-Kürzel) |
 | **Musterpositionen** | Positionsbibliothek: Kurztext, Langtext, Einheit, Richtpreis, Gewerk, Stichworte |
 
 ### Vergabe
 | Tabelle | Spalten |
 |---|---|
-| **Angebote** | LV, Firma, Eingangsdatum, Nachlass %, Skonto % / Tage, Status (angefragt, abgegeben, gewertet, Zuschlag, Absage), Summe (Formel) |
-| **Angebotspreise** | Angebot, Position, EP, GB (Formel), Bemerkung. Ein Datensatz pro Angebot und Position |
+| **Angebote** | *ab v4.5 umgesetzt:* LV, Firma, Kuerzel, Art, Status, Angefragt_am, Eingang, Quelle, Datei, Summe_lt_Bieter, Nachlass %/€/Bedingung/erfüllt, Skonto %/Tage, Bindefrist, Pruefung, Pruefvermerk, Ausschluss_Grund, Verlauf. Summe, Wertung und Rang rechnet das Widget. |
+| **Angebotspreise** | *ab v4.5 umgesetzt:* Angebot, Position, EP, GB_lt_Bieter, Enthalten, Hingenommen, Geprueft, Bemerkung, GB (Formel). Ein Datensatz pro Angebot und Position |
 | **Aufträge** | Angebot (Zuschlag), Auftragsdatum, Auftragssumme, Einbehalt %, Zahlungsbedingungen |
 
 ### Abrechnung

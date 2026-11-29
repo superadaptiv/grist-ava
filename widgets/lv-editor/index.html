@@ -4,15 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LV-Editor</title>
-  <link rel="stylesheet" href="style.css?v=4.3">
-  <link rel="stylesheet" href="zeit.css?v=4.3">
-  <link rel="stylesheet" href="mengen.css?v=4.3">
-  <link rel="stylesheet" href="aufgaben.css?v=4.3">
-  <link rel="stylesheet" href="eintraege.css?v=4.3">
-  <link rel="stylesheet" href="linien.css?v=4.3">
-  <link rel="stylesheet" href="nav.css?v=4.3">
-  <link rel="stylesheet" href="gewerke.css?v=4.3">
-  <link rel="stylesheet" href="mobil.css?v=4.3">
+  <link rel="stylesheet" href="style.css?v=4.5">
+  <link rel="stylesheet" href="zeit.css?v=4.5">
+  <link rel="stylesheet" href="kalender.css?v=4.5">
+  <link rel="stylesheet" href="mengen.css?v=4.5">
+  <link rel="stylesheet" href="aufgaben.css?v=4.5">
+  <link rel="stylesheet" href="eintraege.css?v=4.5">
+  <link rel="stylesheet" href="linien.css?v=4.5">
+  <link rel="stylesheet" href="nav.css?v=4.5">
+  <link rel="stylesheet" href="gewerke.css?v=4.5">
+  <link rel="stylesheet" href="vergabe.css?v=4.5">
+  <link rel="stylesheet" href="mobil.css?v=4.5">
   <!-- Grist Plugin-API. Bei self-hosted Grist alternativ: https://<dein-grist>/grist-plugin-api.js -->
   <script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
   <script>
@@ -72,6 +74,7 @@
         <button type="button" class="gt g-buero" data-view="tasks">Aufgaben</button>
         <button type="button" class="gt g-buero" data-view="time">Zeiterfassung</button>
         <button type="button" class="gt g-dokumente" id="lvMainButton">LV</button>
+        <button type="button" class="gt g-dokumente" data-view="vergabe">Vergabe</button>
         <button type="button" class="gt g-dokumente" data-view="plan">Bauzeitenplan</button>
       </div>
       <div class="gt-sub">
@@ -228,6 +231,9 @@
       </div>
     </div>
 
+    <!-- ===== Vergabe (ab v4.5): Angebote · Preisspiegel · Wertung, Inhalt baut vergabe.js ===== -->
+    <div class="vgv" id="vergabeView" hidden></div>
+
     <div class="texts" id="textsView" hidden>
       <div class="slots" id="textSlots"></div>
       <div class="ted" id="textEditor">
@@ -284,6 +290,7 @@
   <!-- ===== Tageskalender rechts (Zeit / Aufgaben) ===== -->
   <aside class="dayside" id="dayside" hidden></aside>
   <aside class="ag-detail" id="agDetail" hidden></aside>
+  <aside class="vg-side" id="vgSide"></aside>
 </div>
 <div id="globalMessage" class="toast" hidden></div>
 
@@ -413,6 +420,7 @@
     </div>
     <div class="dialog-sec">Stammdaten</div>
     <div class="field gw-set"><button type="button" class="btn" id="sGewerke">Gewerke bearbeiten …</button><small class="muted" id="sGewerkeInfo"></small></div>
+    <div class="field gw-set"><button type="button" class="btn" id="sFirmen">Firmen bearbeiten …</button><small class="muted" id="sFirmenInfo"></small></div>
     <div class="dialog-foot">
       <span class="spacer"></span>
       <button type="button" class="btn btn-ghost" id="sCancel">Abbrechen</button>
@@ -454,6 +462,10 @@
     <div class="zs-tags" id="zsTags"></div>
     <button type="button" class="link" id="zsAddTag">+ Tag hinzufügen</button>
     <p class="muted">Tipp: Eine lange Tag-Liste kannst du auch direkt in Grist in die Tabelle „Tags“ einfügen.</p>
+    <div class="dialog-sec">Kalenderabo (Termine als Vorschläge)</div>
+    <label class="field"><span>Kalender-Link (ICS, beginnt mit webcal:// oder https://)</span><input type="url" id="zsKalUrl" autocomplete="off" spellcheck="false" placeholder="webcal://p…-caldav.icloud.com/published/2/…"></label>
+    <p class="muted zs-kal-info" id="zsKalInfo"></p>
+    <p class="muted">Termine aus diesem Kalender erscheinen in der Liste unter „Aus dem Kalender“ und gestrichelt im Kalender. Ein Klick übernimmt sie als Buchung. Den Link gibt es bei iCloud unter „Öffentlicher Kalender“, bei Google unter „Privatadresse im iCal-Format“. Grist holt den Link selbst ab; dafür muss auf dem Server <code>GRIST_ENABLE_REQUEST_FUNCTION=true</code> gesetzt sein.</p>
     <div class="dialog-foot">
       <span class="spacer"></span>
       <button type="button" class="btn btn-ghost" id="zsCancel">Abbrechen</button>
@@ -462,13 +474,15 @@
   </form>
 </dialog>
 
-<script src="gewerke.js?v=4.3"></script>  <!-- vor app.js: Anzeige der Gewerke wird schon beim ersten Laden gebraucht -->
-<script src="app.js?v=4.3"></script>
-<script src="zeit.js?v=4.3"></script>
-<script src="mengen.js?v=4.3"></script>
-<script src="aufgaben.js?v=4.3"></script>
-<script src="eintraege.js?v=4.3"></script>
-<script src="nav.js?v=4.3"></script>
-<script src="mobil.js?v=4.3"></script>
+<script src="gewerke.js?v=4.5"></script>  <!-- vor app.js: Anzeige der Gewerke wird schon beim ersten Laden gebraucht -->
+<script src="app.js?v=4.5"></script>
+<script src="zeit.js?v=4.5"></script>
+<script src="kalender.js?v=4.5"></script>
+<script src="mengen.js?v=4.5"></script>
+<script src="aufgaben.js?v=4.5"></script>
+<script src="eintraege.js?v=4.5"></script>
+<script src="vergabe.js?v=4.5"></script>
+<script src="nav.js?v=4.5"></script>
+<script src="mobil.js?v=4.5"></script>
 </body>
 </html>
